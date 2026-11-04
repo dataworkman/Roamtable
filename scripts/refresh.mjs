@@ -5,7 +5,7 @@
 //   node --env-file=.env scripts/refresh.mjs charleston-sc savannah-ga
 //   node --env-file=.env scripts/refresh.mjs --all
 //   node --env-file=.env scripts/refresh.mjs --oldest 3   (least recently refreshed)
-import { config, db, now, rerankCity, seedCities, slugify, monthSpendUsd } from "../lib/db.mjs";
+import { config, db, now, rerankCity, seedCities, slugify, monthSpendUsd, monthUsage } from "../lib/db.mjs";
 import { BudgetError, searchNearby } from "../lib/places.mjs";
 import {
   distanceMeters,
@@ -15,6 +15,24 @@ import {
   scoreCandidate,
   searchTiles,
 } from "../lib/ranking.mjs";
+
+// Two-letter state from the address, e.g. "VA"; null when Google omits it.
+function stateOf(place) {
+  const match = (place.addressComponents ?? []).find((component) =>
+    component.types?.includes("administrative_area_level_1"),
+  );
+  return match?.shortText ?? null;
+}
+
+// Host and path without tracking parameters, e.g. "los-agaves.com/".
+function websiteKey(url) {
+  try {
+    const { hostname, pathname } = new URL(url);
+    return `site:${hostname.replace(/^www\./, "")}${pathname}`;
+  } catch {
+    return null;
+  }
+}
 
 function neighborhoodOf(place) {
   const components = place.addressComponents ?? [];
@@ -34,12 +52,17 @@ async function fetchCandidates(city) {
         if (!place.id || !place.location) continue;
         const location = { lat: place.location.latitude, lng: place.location.longitude };
         if (!centers.some((c) => distanceMeters(c, location) <= c.radius)) continue;
+        // A search circle can cross a state line (Alexandria, VA reaches
+        // National Harbor, MD); those places belong to another destination.
+        const state = stateOf(place);
+        if (state && state !== city.state) continue;
         byId.set(place.id, place);
       }
     }
   }
   const candidates = [...byId.values()].map((place) => {
-    const name = place.displayName?.text ?? "";
+    // Some listings pad the name with keywords: "Name | Restaurant In Town".
+    const name = (place.displayName?.text ?? "").split(" | ")[0].trim();
     const chain = isChain(name);
     const input = { rating: place.rating, reviews: place.userRatingCount, chain };
     return {
@@ -59,11 +82,13 @@ function storeCity(city, candidates) {
   const verifiedAt = now();
   const keep = candidates.sort((a, b) => b.score - a.score).slice(0, config.selection.candidates_stored);
   // A second location of the same restaurant should not take another slot.
+  // Branches can differ in name ("Los Agaves" / "Los Agaves Restaurant") but
+  // share a website.
   const seen = new Set();
   for (const candidate of keep) {
-    const slug = slugify(candidate.name);
-    if (seen.has(slug)) candidate.flags.push("duplicate");
-    seen.add(slug);
+    const keys = [slugify(candidate.name), websiteKey(candidate.place.websiteUri)].filter(Boolean);
+    if (keys.some((key) => seen.has(key))) candidate.flags.push("duplicate");
+    for (const key of keys) seen.add(key);
   }
   const upsert = db.prepare(`
     INSERT INTO restaurants (
@@ -174,6 +199,7 @@ for (const city of cities) {
     if (error instanceof BudgetError) break;
   }
 }
+const calls = monthUsage().map((usage) => `${usage.endpoint} ${usage.calls}/${usage.free} free`).join(", ");
 console.log(
-  `\nEstimated API spend this month: $${monthSpendUsd().toFixed(2)} of $${config.api.monthly_budget_usd}`,
+  `\nAPI this month: ${calls}; est. billable $${monthSpendUsd().toFixed(2)} of $${config.api.monthly_budget_usd} allowed`,
 );

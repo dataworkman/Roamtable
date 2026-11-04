@@ -5,8 +5,9 @@ import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, join, normalize, sep } from "node:path";
 import {
-  ROOT, config, db, logEvent, monthStart, monthSpendUsd, rerankCity, seedCities,
+  ROOT, config, db, logEvent, monthStart, monthSpendUsd, monthUsage, rerankCity, seedCities,
 } from "./lib/db.mjs";
+import { MAP_HEIGHT, MAP_WIDTH, projectPoint } from "./public/assets/map-projection.js";
 import { BudgetError, photoUri } from "./lib/places.mjs";
 
 const HOST = process.env.HOST ?? "127.0.0.1";
@@ -67,7 +68,7 @@ ${admin ? '<meta name="robots" content="noindex">' : ""}
 <link rel="manifest" href="${base}manifest.webmanifest">
 <link rel="apple-touch-icon" href="${base}icon-180.png">
 <link rel="icon" type="image/svg+xml" href="${base}icon.svg">
-<link rel="stylesheet" href="${base}assets/site.css?v=5">
+<link rel="stylesheet" href="${base}assets/site.css?v=10">
 <title>${esc(title)}</title>
 </head>
 <body data-base="${base}"${admin ? ' class="admin"' : ""}>
@@ -80,7 +81,7 @@ ${body}
 <footer class="site-footer">
   <p>Each list is short on purpose. Open a place in Google Maps for hours, photos and directions.</p>
 </footer>
-<script type="module" src="${base}assets/site.js?v=5"></script>
+<script type="module" src="${base}assets/site.js?v=10"></script>
 </body>
 </html>`;
 }
@@ -97,16 +98,62 @@ function publicCities() {
     .all(config.selection.top_public);
 }
 
+// What the home page map needs to place and label each destination.
+function mapData(cities) {
+  return cities.map((city) => ({
+    slug: city.slug,
+    name: city.name,
+    state: city.state,
+    lat: city.latitude,
+    lng: city.longitude,
+    ...projectPoint(city.latitude, city.longitude),
+    listed: city.listed > 0,
+  }));
+}
+
+// The home page lists destinations by region, roughly east to west.
+const REGIONS = [
+  ["Northeast & Mid-Atlantic", ["ME", "NH", "VT", "MA", "RI", "CT", "NY", "NJ", "PA", "DE", "MD", "DC", "VA", "WV"]],
+  ["Southeast", ["NC", "SC", "GA", "TN", "KY", "AL", "MS", "LA"]],
+  ["Florida", ["FL"]],
+  ["Great Lakes & Upper Midwest", ["OH", "IN", "IL", "MI", "WI", "MN", "IA"]],
+  ["Plains & Ozarks", ["MO", "AR", "OK", "KS", "NE", "SD", "ND"]],
+  ["Texas & the Southwest", ["TX", "NM", "AZ"]],
+  ["Rocky Mountains", ["CO", "UT", "WY", "MT", "ID", "NV"]],
+  ["California", ["CA"]],
+  ["Pacific Northwest", ["OR", "WA", "AK", "HI"]],
+];
+
+function regionOf(state) {
+  return REGIONS.find(([, states]) => states.includes(state))?.[0] ?? "Elsewhere";
+}
+
 function homePage(base) {
-  const cards = publicCities()
+  const cities = publicCities();
+  // "<" is escaped so restaurant names cannot close the script element.
+  const data = JSON.stringify(mapData(cities)).replace(/</g, "\\u003c");
+  const card = (city) => `
+      <li class="destination" data-name="${esc(`${city.name} ${city.state}`.toLowerCase())}">
+        <a href="${base}best-restaurants/${esc(city.slug)}">
+          <span class="destination-name">${esc(city.name)}</span>
+          <span class="destination-meta">${esc(city.state)}${city.listed ? "" : " · coming soon"}</span>
+        </a>
+      </li>`;
+  const regions = [...REGIONS.map(([name]) => name), "Elsewhere"]
+    .map((region) => [
+      region,
+      cities
+        .filter((city) => regionOf(city.state) === region)
+        .sort((a, b) => a.name.localeCompare(b.name, "en")),
+    ])
+    .filter(([, list]) => list.length);
+  const cards = regions
     .map(
-      (city) => `
-    <li class="destination" data-name="${esc(`${city.name} ${city.state}`.toLowerCase())}">
-      <a href="${base}best-restaurants/${esc(city.slug)}">
-        <span class="destination-name">${esc(city.name)}</span>
-        <span class="destination-meta">${esc(city.state)}${city.listed ? "" : " · coming soon"}</span>
-      </a>
-    </li>`,
+      ([region, list]) => `
+  <div class="region">
+    <h3 class="region-title">${esc(region)} <span class="region-count">${list.length}</span></h3>
+    <ul class="destination-grid">${list.map(card).join("")}</ul>
+  </div>`,
     )
     .join("");
   return layout({
@@ -117,10 +164,26 @@ function homePage(base) {
 <section class="hero">
   <h1>Find the restaurants worth knowing.</h1>
   <p>Ten carefully selected restaurants in destinations you may not know well.</p>
-  <input id="destinationSearch" class="search" type="search" placeholder="Search a destination" aria-label="Search a destination" autocomplete="off">
+</section>
+<section class="map-section" aria-label="Destination map">
+  <div class="map">
+    <button id="mapReset" class="button map-reset" type="button" hidden>← Full map</button>
+    <button id="mapLocate" class="button map-locate" type="button">Show my location</button>
+    <div id="mapTip" class="map-tip" role="tooltip" hidden></div>
+    <svg id="mapSvg" viewBox="0 0 ${MAP_WIDTH} ${MAP_HEIGHT}" role="group" aria-label="Destinations on a map of the United States">
+      <image href="${base}assets/us-map.svg" width="${MAP_WIDTH}" height="${MAP_HEIGHT}"/>
+      <g id="mapPins"></g>
+    </svg>
+  </div>
+  <div id="mapPanel" class="map-panel" aria-live="polite">
+    <p class="map-hint">Tap a dot to open its restaurant list.</p>
+  </div>
+  <script type="application/json" id="mapData">${data}</script>
 </section>
 <section class="destinations">
-  <ul id="destinationGrid" class="destination-grid">${cards}</ul>
+  <h2 class="section-title">All destinations</h2>
+  <input id="destinationSearch" class="search" type="search" placeholder="Search a destination" aria-label="Search a destination" autocomplete="off">
+  <div id="destinationGrid">${cards}</div>
   <p id="unsupported" class="notice" hidden>We haven’t added this destination yet.</p>
 </section>`,
   });
@@ -180,9 +243,7 @@ ${
 
 function adminHome(base) {
   const spent = monthSpendUsd();
-  const calls = db
-    .prepare("SELECT endpoint, COUNT(*) AS calls, SUM(estimated_cost_usd) AS cost FROM api_calls WHERE created_at >= ? GROUP BY endpoint")
-    .all(monthStart());
+  const usage = monthUsage();
   const events = db
     .prepare("SELECT type, COUNT(*) AS count FROM events WHERE created_at >= ? GROUP BY type ORDER BY count DESC")
     .all(monthStart());
@@ -206,10 +267,10 @@ function adminHome(base) {
     description: "Internal",
     body: `
 <h1>Admin</h1>
-<h2>API budget (this month, estimated)</h2>
-<p><strong>$${spent.toFixed(2)}</strong> of $${config.api.monthly_budget_usd} ceiling</p>
-<table><tr><th>Endpoint</th><th>Calls</th><th>Est. cost</th></tr>
-${rows(calls, (c) => [esc(c.endpoint), c.calls, `$${c.cost.toFixed(2)}`])}</table>
+<h2>API usage (this month, estimated)</h2>
+<p>Billable beyond the free calls: <strong>$${spent.toFixed(2)}</strong> of $${config.api.monthly_budget_usd} allowed</p>
+<table><tr><th>Endpoint</th><th>Calls</th><th>Free per month</th><th>Est. billable</th></tr>
+${rows(usage, (u) => [esc(u.endpoint), u.calls, u.free, `$${u.billableUsd.toFixed(2)}`])}</table>
 <h2>Destinations</h2>
 <table><tr><th>Destination</th><th>Listed</th><th>With description</th><th>Page views</th><th>Last refreshed</th></tr>
 ${rows(cities, (c) => [
@@ -357,7 +418,15 @@ function notFoundPage(base) {
 }
 
 const server = createServer(async (req, res) => {
-  const url = new URL(req.url, "http://localhost");
+  // Prefixing the origin keeps paths like "//" from being read as a host name,
+  // and a URL that still does not parse must not take the server down.
+  let url;
+  try {
+    url = new URL(`http://localhost${req.url}`);
+  } catch {
+    res.writeHead(400);
+    return res.end();
+  }
   const path = url.pathname;
   const isRead = req.method === "GET" || req.method === "HEAD";
   const base = "../".repeat(Math.max(path.split("/").length - 2, 0)) || "./";
