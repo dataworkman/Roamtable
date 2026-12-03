@@ -6,7 +6,9 @@
 //   node --env-file=.env scripts/refresh.mjs --all
 //   node --env-file=.env scripts/refresh.mjs --oldest 3   (least recently refreshed)
 //   node --env-file=.env scripts/refresh.mjs --new 98     (never-refreshed ones, up to 98 calls)
-import { config, db, now, rerankCity, seedCities, slugify, monthSpendUsd, monthUsage } from "../lib/db.mjs";
+//   node --env-file=.env scripts/refresh.mjs --recluster austin-tx
+import { join } from "node:path";
+import { config, db, isUnblocked, now, rerankCity, seedCities, slugify, monthSpendUsd, monthUsage, ROOT } from "../lib/db.mjs";
 import { BudgetError, searchNearby, searchText } from "../lib/places.mjs";
 import {
   distanceMeters,
@@ -16,6 +18,16 @@ import {
   scoreCandidate,
   searchTiles,
 } from "../lib/ranking.mjs";
+import {
+  coverageParams,
+  isClearlyDifferentLocality,
+  kmeans,
+  nearestCenterIndex,
+  neighborhoodCount,
+  nextExpansion,
+  scaledRadius,
+} from "../lib/coverage.mjs";
+import { loadCities, saveCities } from "../lib/cities.mjs";
 
 // Two-letter state from the address, e.g. "VA"; null when Google omits it.
 function stateOf(place) {
@@ -42,6 +54,63 @@ function neighborhoodOf(place) {
     if (match) return match.longText;
   }
   return null;
+}
+
+function localityOf(place) {
+  const match = (place.addressComponents ?? []).find((component) => component.types?.includes("locality"));
+  return match?.longText ?? null;
+}
+
+const COVERAGE = coverageParams(config);
+
+function tierCapM(tier) {
+  if (!Object.hasOwn(config.expansion.tier_cap_m, tier)) return null;
+  return config.expansion.tier_cap_m[tier];
+}
+
+function neighborhoodCentersOf(city) {
+  if (!city.neighborhood_centers_json) return null;
+  const parsed = JSON.parse(city.neighborhood_centers_json);
+  const centers = Array.isArray(parsed) ? parsed : parsed.centers;
+  return centers?.length ? centers : null;
+}
+
+// "auto" once generated neighborhood centers exist and the city is not locked.
+// --recluster forces the hand-set centers so the broad search can be reclustered.
+function centerMode(city, recluster) {
+  if (recluster || city.centers_locked) return "hand";
+  if (neighborhoodCentersOf(city)) return "auto";
+  return "hand";
+}
+
+function baseCenters(city, mode) {
+  if (mode === "auto") return neighborhoodCentersOf(city).map((center) => ({ ...center }));
+  return JSON.parse(city.centers_json).map((center) => ({ ...center }));
+}
+
+function withScale(centers, city, mode) {
+  const cap = tierCapM(city.tier);
+  const scale = cap != null && city.radius_mode === mode ? Number(city.radius_scale || 1) : 1;
+  return centers.map((center) => ({
+    lat: center.lat,
+    lng: center.lng,
+    baseRadius: center.radius,
+    radius: scaledRadius(center.radius, scale, cap, config.expansion.max_radius_factor),
+  }));
+}
+
+function centersForPrimary(centers, primaryRadius, tier) {
+  const scale = primaryRadius / centers[0].baseRadius;
+  const cap = tierCapM(tier);
+  return centers.map((center) => ({
+    ...center,
+    radius: scaledRadius(center.baseRadius, scale, cap, config.expansion.max_radius_factor),
+  }));
+}
+
+function planningCenters(city) {
+  if (!city.centers_locked && neighborhoodCentersOf(city)) return neighborhoodCentersOf(city);
+  return JSON.parse(city.centers_json);
 }
 
 const LARGE = config.large_destinations ?? { slugs: [], queries: [], pages_per_query: 0 };
@@ -81,27 +150,180 @@ async function* searchResults(city, centers) {
   }
 }
 
-// Upper bound on the API calls one refresh of the destination makes.
+// Upper bound used by --new. Expansion can repeat Nearby Search; Text Search
+// is counted once (a large destination that is still short of 10 publishable
+// places would also repeat it, and the monthly budget check still stops that).
 function searchCost(city) {
+  const tiles = planningCenters(city).reduce((sum, center) => sum + searchTiles(center).length, 0);
+  const extraPasses = !city.no_expand && tierCapM(city.tier) != null ? config.expansion.max_steps : 0;
   return {
-    nearby: JSON.parse(city.centers_json).reduce((sum, center) => sum + searchTiles(center).length, 0),
+    nearby: tiles * (1 + extraPasses),
     text: isLarge(city) ? LARGE.queries.length * LARGE.pages_per_query : 0,
   };
 }
 
-async function fetchCandidates(city) {
-  const centers = JSON.parse(city.centers_json);
+function acceptPlace(place, city, centers) {
+  if (!place.id || !place.location) return false;
+  const location = { lat: place.location.latitude, lng: place.location.longitude };
+  if (!centers.some((center) => distanceMeters(center, location) <= center.radius)) return false;
+  // A search circle can cross a state line (Alexandria, VA reaches
+  // National Harbor, MD); those places belong to another destination.
+  const state = stateOf(place);
+  if (state && state !== city.state) return false;
+  // Island towns: a locality that names a different town (Mackinaw City,
+  // Brunswick) is not this destination. A missing locality is kept.
+  if (city.island && isClearlyDifferentLocality(city.name, localityOf(place))) return false;
+  return true;
+}
+
+function placeLocation(place) {
+  return { lat: place.location.latitude, lng: place.location.longitude };
+}
+
+// Collects one full pass. A budget stop mid-pass returns the places already
+// received; the caller decides whether a partial pass is usable.
+async function collectPlaces(city, centers) {
   const byId = new Map();
-  for await (const place of searchResults(city, centers)) {
-    if (!place.id || !place.location) continue;
-    const location = { lat: place.location.latitude, lng: place.location.longitude };
-    if (!centers.some((c) => distanceMeters(c, location) <= c.radius)) continue;
-    // A search circle can cross a state line (Alexandria, VA reaches
-    // National Harbor, MD); those places belong to another destination.
-    const state = stateOf(place);
-    if (state && state !== city.state) continue;
-    byId.set(place.id, place);
+  try {
+    for await (const place of searchResults(city, centers)) {
+      if (!acceptPlace(place, city, centers)) continue;
+      byId.set(place.id, place);
+    }
+    return { byId, budgetExhausted: false };
+  } catch (error) {
+    if (error instanceof BudgetError) return { byId, budgetExhausted: true };
+    throw error;
   }
+}
+
+function unblockedIds(byId) {
+  const ids = new Set();
+  for (const place of byId.values()) {
+    const name = (place.displayName?.text ?? "").split(" | ")[0].trim();
+    const flags = sanityFlags({
+      rating: place.rating,
+      reviews: place.userRatingCount,
+      chain: isChain(name),
+      businessStatus: place.businessStatus,
+      primaryType: place.primaryType,
+    });
+    if (isUnblocked(flags)) ids.add(place.id);
+  }
+  return ids;
+}
+
+function roundCoord(value) {
+  return Math.round(value * 1e6) / 1e6;
+}
+
+function persistNeighborhoods(city, centers) {
+  const path = join(ROOT, "data", "cities.json");
+  const cities = loadCities(path);
+  const match = cities.find((entry) => slugify(`${entry.name} ${entry.state}`) === city.slug);
+  if (!match) throw new Error(`Cannot persist neighborhoods; ${city.slug} is not in cities.json`);
+  const block = {
+    source: "auto",
+    generated_at: now(),
+    centers: centers.map((center) => ({
+      lat: roundCoord(center.lat),
+      lng: roundCoord(center.lng),
+      radius: config.neighborhoods.radius_m,
+    })),
+  };
+  match.neighborhood_centers = block;
+  saveCities(path, cities);
+  const radius = config.neighborhoods.radius_m;
+  db.prepare(`
+    UPDATE cities
+    SET neighborhood_centers_json = ?, radius_scale = 1, radius_mode = 'auto',
+        radius_base_m = ?, effective_radius_m = ?
+    WHERE id = ?
+  `).run(JSON.stringify(block), radius, radius, city.id);
+  return block.centers;
+}
+
+function persistRadius(city, centers, mode) {
+  const primary = centers[0];
+  const scale = primary.radius / primary.baseRadius;
+  db.prepare(`
+    UPDATE cities
+    SET effective_radius_m = ?, radius_scale = ?, radius_base_m = ?, radius_mode = ?
+    WHERE id = ?
+  `).run(Math.round(primary.radius), scale, Math.round(primary.baseRadius), mode, city.id);
+}
+
+async function fetchCandidates(city, { recluster }) {
+  const wantsNeighborhoods = neighborhoodCount(city.population, COVERAGE) > 1 && !city.centers_locked;
+  const clusterNow = wantsNeighborhoods && (recluster || !neighborhoodCentersOf(city));
+  // A recluster searches the original hand-set circles, ignoring a scale that
+  // belonged to the previous neighborhood centers.
+  const mode = clusterNow ? "hand" : centerMode(city, recluster);
+  let centers = clusterNow
+    ? baseCenters(city, "hand").map((center) => ({ ...center, baseRadius: center.radius }))
+    : withScale(baseCenters(city, mode), city, mode);
+
+  const first = await collectPlaces(city, centers);
+  if (first.budgetExhausted) {
+    throw new BudgetError("Monthly limit reached before this destination finished its first search");
+  }
+  const byId = first.byId;
+  let groupedCenters = centers;
+
+  if (clusterNow) {
+    const points = [...byId.values()].map(placeLocation);
+    const k = Math.min(neighborhoodCount(city.population, COVERAGE), points.length);
+    if (k >= 2) {
+      const { centroids } = kmeans(points, k, {
+        seed: config.neighborhoods.kmeans_seed,
+        maxIterations: config.neighborhoods.kmeans_iterations,
+      });
+      groupedCenters = persistNeighborhoods(city, centroids);
+      console.log(`  clustered ${points.length} places into ${groupedCenters.length} neighborhoods`);
+    } else {
+      console.log(`  not enough places to cluster (${points.length})`);
+    }
+  }
+
+  // Expansion uses the circles just searched. The clustering pass is already
+  // the broad search; the new 3.5 km centers are what the next refresh searches.
+  const canExpand = !clusterNow && !city.no_expand && tierCapM(city.tier) != null && centers.length > 0;
+  if (canExpand) {
+    let stepsTaken = 0;
+    let addedPublishable;
+    let publishable = unblockedIds(byId);
+    while (true) {
+      const decision = nextExpansion({
+        publishable: publishable.size,
+        addedPublishable,
+        stepsTaken,
+        radiusM: centers[0].radius,
+        baseRadiusM: centers[0].baseRadius,
+        tierCapM: tierCapM(city.tier),
+        budgetExhausted: false,
+        expansion: config.expansion,
+      });
+      if (decision.stop) break;
+      const expanded = centersForPrimary(centers, decision.nextRadiusM, city.tier);
+      const extra = await collectPlaces(city, expanded);
+      if (extra.budgetExhausted) {
+        for (const [id, place] of extra.byId) byId.set(id, place);
+        console.log(`  budget stopped expansion at ${Math.round(centers[0].radius)}m`);
+        break;
+      }
+      const before = publishable;
+      for (const [id, place] of extra.byId) byId.set(id, place);
+      publishable = unblockedIds(byId);
+      addedPublishable = [...publishable].filter((id) => !before.has(id)).length;
+      stepsTaken += 1;
+      centers = expanded;
+      console.log(
+        `  radius ${Math.round(centers[0].radius)}m, ${publishable.size} publishable (+${addedPublishable})`,
+      );
+      if (addedPublishable === 0) break;
+    }
+  }
+  if (!clusterNow) persistRadius(city, centers, mode);
+
   const candidates = [...byId.values()].map((place) => {
     // Some listings pad the name with keywords: "Name | Restaurant In Town".
     const name = (place.displayName?.text ?? "").split(" | ")[0].trim();
@@ -116,7 +338,10 @@ async function fetchCandidates(city) {
     };
   });
   const pool = poolStats(candidates.map((candidate) => candidate.input));
-  for (const candidate of candidates) candidate.score = scoreCandidate(candidate.input, pool);
+  for (const candidate of candidates) {
+    candidate.score = scoreCandidate(candidate.input, pool);
+    candidate.centerIndex = nearestCenterIndex(placeLocation(candidate.place), groupedCenters);
+  }
   return candidates;
 }
 
@@ -136,8 +361,8 @@ function storeCity(city, candidates) {
     INSERT INTO restaurants (
       city_id, name, slug, place_id, internal_score, cuisine, category, neighborhood,
       photo_reference, google_maps_url, official_website_url, last_verified_at,
-      active, is_chain, flags_json
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
+      active, is_chain, flags_json, center_index
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?)
     ON CONFLICT (city_id, place_id) DO UPDATE SET
       name = excluded.name, slug = excluded.slug, internal_score = excluded.internal_score,
       cuisine = excluded.cuisine, category = excluded.category,
@@ -145,7 +370,8 @@ function storeCity(city, candidates) {
       photo_reference = excluded.photo_reference, google_maps_url = excluded.google_maps_url,
       official_website_url = COALESCE(restaurants.official_website_url, excluded.official_website_url),
       last_verified_at = excluded.last_verified_at, active = 1,
-      is_chain = excluded.is_chain, flags_json = excluded.flags_json
+      is_chain = excluded.is_chain, flags_json = excluded.flags_json,
+      center_index = excluded.center_index
     RETURNING id
   `);
   const snapshot = db.prepare(`
@@ -166,7 +392,7 @@ function storeCity(city, candidates) {
         place.primaryTypeDisplayName?.text ?? null, place.primaryType ?? null,
         neighborhoodOf(place), place.photos?.[0]?.name ?? null, mapsUrl,
         place.websiteUri ?? null, verifiedAt, candidate.chain ? 1 : 0,
-        JSON.stringify(candidate.flags),
+        JSON.stringify(candidate.flags), candidate.centerIndex,
       );
       return { id, candidate };
     });
@@ -207,6 +433,7 @@ function printReview(city, candidates) {
         candidate.name.slice(0, 38).padEnd(38),
         (candidate.place.primaryTypeDisplayName?.text ?? "").slice(0, 24).padEnd(24),
         candidate.flags.join(","),
+        `n${(candidate.centerIndex ?? 0) + 1}`,
       ].join("  "),
     );
   }
@@ -237,8 +464,19 @@ function newDestinations(calls) {
 }
 
 const args = process.argv.slice(2);
+const recluster = args.includes("--recluster");
 const oldest = args.indexOf("--oldest");
 const fresh = args.indexOf("--new");
+const positional = [];
+for (let i = 0; i < args.length; i++) {
+  const arg = args[i];
+  if (arg === "--oldest" || arg === "--new") {
+    i += 1;
+    continue;
+  }
+  if (arg.startsWith("--")) continue;
+  positional.push(arg);
+}
 const cities = args.includes("--all")
   ? db.prepare("SELECT * FROM cities WHERE active = 1 ORDER BY priority").all()
   : fresh !== -1
@@ -247,7 +485,7 @@ const cities = args.includes("--all")
       ? db
           .prepare("SELECT * FROM cities WHERE active = 1 ORDER BY last_refreshed_at IS NOT NULL, last_refreshed_at, priority LIMIT ?")
           .all(Number(args[oldest + 1]) || 1)
-      : args.map((slug) => {
+      : positional.map((slug) => {
         const city = db.prepare("SELECT * FROM cities WHERE slug = ?").get(slug);
         if (!city) throw new Error(`Unknown destination: ${slug}`);
         return city;
@@ -257,16 +495,17 @@ if (cities.length === 0) {
     console.log("No new destinations to fill.");
     process.exit(0);
   }
-  console.log("Usage: node --env-file=.env scripts/refresh.mjs <city-slug>… | --all | --oldest <n> | --new [calls]");
+  console.log("Usage: node --env-file=.env scripts/refresh.mjs [--recluster] <city-slug>… | --all | --oldest <n> | --new [calls]");
   process.exit(1);
 }
 
 for (const city of cities) {
   try {
-    const candidates = await fetchCandidates(city);
+    const candidates = await fetchCandidates(city, { recluster });
     printReview(city, storeCity(city, candidates));
   } catch (error) {
-    // A city is only written once all of its searches succeeded.
+    // The first search has to finish before a city is written. An expansion
+    // that hits the budget keeps the places already collected.
     console.error(`\n${city.name}: ${error.message}`);
     if (error instanceof BudgetError) break;
   }
