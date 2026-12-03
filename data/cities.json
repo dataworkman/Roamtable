@@ -1,214 +1,961 @@
 [
-  { "name": "Charleston", "state": "SC", "centers": [{ "lat": 32.7765, "lng": -79.9311, "radius": 6000 }] },
-  { "name": "Savannah", "state": "GA", "centers": [{ "lat": 32.0809, "lng": -81.0912, "radius": 5000 }] },
-  { "name": "Santa Fe", "state": "NM", "centers": [{ "lat": 35.687, "lng": -105.9378, "radius": 5000 }] },
-  { "name": "St. Augustine", "state": "FL", "centers": [{ "lat": 29.8947, "lng": -81.3145, "radius": 5000 }] },
-  { "name": "Asheville", "state": "NC", "centers": [{ "lat": 35.5951, "lng": -82.5515, "radius": 6000 }] },
-  { "name": "Sedona", "state": "AZ", "centers": [{ "lat": 34.8697, "lng": -111.761, "radius": 6000 }] },
-  { "name": "Key West", "state": "FL", "centers": [{ "lat": 24.5551, "lng": -81.78, "radius": 4000 }] },
-  { "name": "Napa", "state": "CA", "centers": [{ "lat": 38.2975, "lng": -122.2869, "radius": 5000 }] },
+  {
+    "name": "Charleston",
+    "state": "SC",
+    "population": 159423,
+    "centers": [{ "lat": 32.7765, "lng": -79.9311, "radius": 6000 }]
+  },
+  {
+    "name": "Savannah",
+    "state": "GA",
+    "population": 149440,
+    "centers": [{ "lat": 32.0809, "lng": -81.0912, "radius": 5000 }]
+  },
+  {
+    "name": "Santa Fe",
+    "state": "NM",
+    "population": 89837,
+    "centers": [{ "lat": 35.687, "lng": -105.9378, "radius": 5000 }]
+  },
+  {
+    "name": "St. Augustine",
+    "state": "FL",
+    "population": 16141,
+    "centers": [{ "lat": 29.8947, "lng": -81.3145, "radius": 5000 }]
+  },
+  {
+    "name": "Asheville",
+    "state": "NC",
+    "population": 93523,
+    "centers": [{ "lat": 35.5951, "lng": -82.5515, "radius": 6000 }]
+  },
+  {
+    "name": "Sedona",
+    "state": "AZ",
+    "population": 9619,
+    "centers": [{ "lat": 34.8697, "lng": -111.761, "radius": 6000 }]
+  },
+  {
+    "name": "Key West",
+    "state": "FL",
+    "population": 24999,
+    "centers": [{ "lat": 24.5551, "lng": -81.78, "radius": 4000 }]
+  },
+  {
+    "name": "Napa",
+    "state": "CA",
+    "population": 76562,
+    "centers": [{ "lat": 38.2975, "lng": -122.2869, "radius": 5000 }]
+  },
   {
     "name": "Gatlinburg / Pigeon Forge",
     "state": "TN",
+    "population": 10313,
+    "population_note": "Sum of Vintage 2025 place estimates: Gatlinburg city 3,715 + Pigeon Forge city 6,598.",
     "centers": [
       { "lat": 35.7143, "lng": -83.5102, "radius": 4000 },
       { "lat": 35.7884, "lng": -83.5543, "radius": 5000 }
     ]
   },
-  { "name": "Alexandria", "state": "VA", "centers": [{ "lat": 38.8048, "lng": -77.0469, "radius": 4000 }] },
-  { "name": "Greenville", "state": "SC", "centers": [{ "lat": 34.8526, "lng": -82.394, "radius": 5000 }] },
+  {
+    "name": "Alexandria",
+    "state": "VA",
+    "population": 160662,
+    "centers": [{ "lat": 38.8048, "lng": -77.0469, "radius": 4000 }]
+  },
+  {
+    "name": "Greenville",
+    "state": "SC",
+    "population": 75310,
+    "centers": [{ "lat": 34.8526, "lng": -82.394, "radius": 5000 }]
+  },
   {
     "name": "Monterey / Carmel",
     "state": "CA",
+    "population": 32058,
+    "population_note": "Sum of Vintage 2025 place estimates: Monterey city 28,953 + Carmel-by-the-Sea city 3,105.",
     "centers": [
       { "lat": 36.6002, "lng": -121.8947, "radius": 4000 },
       { "lat": 36.5552, "lng": -121.9233, "radius": 3000 }
     ]
   },
-  { "name": "Santa Barbara", "state": "CA", "centers": [{ "lat": 34.4208, "lng": -119.6982, "radius": 5000 }] },
-  { "name": "Newport", "state": "RI", "centers": [{ "lat": 41.4901, "lng": -71.3128, "radius": 4000 }] },
-  { "name": "Portland", "state": "ME", "centers": [{ "lat": 43.6591, "lng": -70.2568, "radius": 4000 }] },
-  { "name": "Sarasota", "state": "FL", "centers": [{ "lat": 27.3364, "lng": -82.5307, "radius": 6000 }] },
-  { "name": "Naples", "state": "FL", "centers": [{ "lat": 26.142, "lng": -81.7948, "radius": 6000 }] },
-  { "name": "Park City", "state": "UT", "centers": [{ "lat": 40.6461, "lng": -111.498, "radius": 5000 }] },
-  { "name": "Taos", "state": "NM", "centers": [{ "lat": 36.4072, "lng": -105.5731, "radius": 5000 }] },
-  { "name": "Healdsburg", "state": "CA", "centers": [{ "lat": 38.6105, "lng": -122.8692, "radius": 3000 }] },
-  { "name": "Lexington", "state": "KY", "centers": [{ "lat": 38.0464, "lng": -84.497, "radius": 5000 }] },
-  { "name": "Louisville", "state": "KY", "centers": [{ "lat": 38.2527, "lng": -85.7585, "radius": 6000 }] },
-  { "name": "Bardstown", "state": "KY", "centers": [{ "lat": 37.8092, "lng": -85.4669, "radius": 4000 }] },
-  { "name": "Chattanooga", "state": "TN", "centers": [{ "lat": 35.0456, "lng": -85.3097, "radius": 5000 }] },
-  { "name": "Knoxville", "state": "TN", "centers": [{ "lat": 35.9606, "lng": -83.9207, "radius": 5000 }] },
-  { "name": "Franklin", "state": "TN", "centers": [{ "lat": 35.9251, "lng": -86.8689, "radius": 4000 }] },
-  { "name": "Hendersonville", "state": "NC", "centers": [{ "lat": 35.3187, "lng": -82.461, "radius": 4000 }] },
-  { "name": "Boone", "state": "NC", "centers": [{ "lat": 36.2168, "lng": -81.6746, "radius": 4000 }] },
-  { "name": "Blowing Rock", "state": "NC", "centers": [{ "lat": 36.1351, "lng": -81.6779, "radius": 3000 }] },
-  { "name": "Wilmington", "state": "NC", "centers": [{ "lat": 34.2357, "lng": -77.9466, "radius": 5000 }] },
-  { "name": "Beaufort", "state": "SC", "centers": [{ "lat": 32.4316, "lng": -80.6698, "radius": 4000 }] },
-  { "name": "Hilton Head Island", "state": "SC", "centers": [{ "lat": 32.19, "lng": -80.74, "radius": 7000 }] },
-  { "name": "Myrtle Beach", "state": "SC", "centers": [{ "lat": 33.6891, "lng": -78.8867, "radius": 6000 }] },
-  { "name": "Blue Ridge", "state": "GA", "centers": [{ "lat": 34.864, "lng": -84.3241, "radius": 4000 }] },
-  { "name": "Helen", "state": "GA", "centers": [{ "lat": 34.7012, "lng": -83.7313, "radius": 3000 }] },
-  { "name": "Dahlonega", "state": "GA", "centers": [{ "lat": 34.5326, "lng": -83.9849, "radius": 4000 }] },
-  { "name": "Madison", "state": "GA", "centers": [{ "lat": 33.5957, "lng": -83.468, "radius": 3000 }] },
-  { "name": "Jekyll Island", "state": "GA", "centers": [{ "lat": 31.0688, "lng": -81.4182, "radius": 5000 }] },
-  { "name": "St. Simons Island", "state": "GA", "centers": [{ "lat": 31.16, "lng": -81.38, "radius": 5000 }] },
-  { "name": "Amelia Island / Fernandina Beach", "state": "FL", "centers": [{ "lat": 30.6697, "lng": -81.4626, "radius": 5000 }] },
-  { "name": "Destin", "state": "FL", "centers": [{ "lat": 30.3935, "lng": -86.4958, "radius": 6000 }] },
-  { "name": "Seaside", "state": "FL", "centers": [{ "lat": 30.321, "lng": -86.14, "radius": 4000 }] },
-  { "name": "Panama City Beach", "state": "FL", "centers": [{ "lat": 30.1766, "lng": -85.8055, "radius": 7000 }] },
-  { "name": "Crystal River", "state": "FL", "centers": [{ "lat": 28.9025, "lng": -82.5926, "radius": 5000 }] },
-  { "name": "Mount Dora", "state": "FL", "centers": [{ "lat": 28.8025, "lng": -81.6445, "radius": 3000 }] },
-  { "name": "Delray Beach", "state": "FL", "centers": [{ "lat": 26.4615, "lng": -80.0728, "radius": 4000 }] },
-  { "name": "Winter Park", "state": "FL", "centers": [{ "lat": 28.5999, "lng": -81.3392, "radius": 4000 }] },
-  { "name": "Dunedin", "state": "FL", "centers": [{ "lat": 28.0197, "lng": -82.7718, "radius": 3000 }] },
-  { "name": "Tarpon Springs", "state": "FL", "centers": [{ "lat": 28.15, "lng": -82.757, "radius": 4000 }] },
-  { "name": "St. Petersburg", "state": "FL", "centers": [{ "lat": 27.7731, "lng": -82.64, "radius": 6000 }] },
-  { "name": "Clearwater Beach", "state": "FL", "centers": [{ "lat": 27.9776, "lng": -82.827, "radius": 3000 }] },
-  { "name": "Marco Island", "state": "FL", "centers": [{ "lat": 25.9412, "lng": -81.7184, "radius": 5000 }] },
-  { "name": "Sanibel Island", "state": "FL", "centers": [{ "lat": 26.4434, "lng": -82.1, "radius": 6000 }] },
-  { "name": "Galveston", "state": "TX", "centers": [{ "lat": 29.3013, "lng": -94.7977, "radius": 6000 }] },
-  { "name": "New Braunfels", "state": "TX", "centers": [{ "lat": 29.703, "lng": -98.1245, "radius": 5000 }] },
-  { "name": "Wimberley", "state": "TX", "centers": [{ "lat": 29.9974, "lng": -98.0986, "radius": 4000 }] },
-  { "name": "Dripping Springs", "state": "TX", "centers": [{ "lat": 30.1902, "lng": -98.0867, "radius": 5000 }] },
-  { "name": "Georgetown", "state": "TX", "centers": [{ "lat": 30.6333, "lng": -97.678, "radius": 5000 }] },
-  { "name": "Marfa", "state": "TX", "centers": [{ "lat": 30.3094, "lng": -104.0206, "radius": 3000 }] },
-  { "name": "Alpine", "state": "TX", "centers": [{ "lat": 30.3585, "lng": -103.661, "radius": 4000 }] },
-  { "name": "Ruidoso", "state": "NM", "centers": [{ "lat": 33.3317, "lng": -105.673, "radius": 5000 }] },
-  { "name": "Las Cruces", "state": "NM", "centers": [{ "lat": 32.3199, "lng": -106.7637, "radius": 6000 }] },
-  { "name": "Silver City", "state": "NM", "centers": [{ "lat": 32.7701, "lng": -108.2803, "radius": 4000 }] },
-  { "name": "Prescott", "state": "AZ", "centers": [{ "lat": 34.54, "lng": -112.4685, "radius": 5000 }] },
-  { "name": "Cottonwood", "state": "AZ", "centers": [{ "lat": 34.7392, "lng": -112.0099, "radius": 4000 }] },
-  { "name": "Jerome", "state": "AZ", "centers": [{ "lat": 34.7489, "lng": -112.1138, "radius": 2000 }] },
-  { "name": "Bisbee", "state": "AZ", "centers": [{ "lat": 31.4482, "lng": -109.9284, "radius": 3000 }] },
-  { "name": "Page", "state": "AZ", "centers": [{ "lat": 36.9147, "lng": -111.4558, "radius": 5000 }] },
-  { "name": "Williams", "state": "AZ", "centers": [{ "lat": 35.2495, "lng": -112.191, "radius": 3000 }] },
-  { "name": "Lake Havasu City", "state": "AZ", "centers": [{ "lat": 34.4839, "lng": -114.3225, "radius": 6000 }] },
-  { "name": "Palm Springs", "state": "CA", "centers": [{ "lat": 33.8303, "lng": -116.5453, "radius": 5000 }] },
-  { "name": "Palm Desert", "state": "CA", "centers": [{ "lat": 33.7222, "lng": -116.3745, "radius": 5000 }] },
-  { "name": "Ojai", "state": "CA", "centers": [{ "lat": 34.448, "lng": -119.2429, "radius": 3000 }] },
-  { "name": "Solvang", "state": "CA", "centers": [{ "lat": 34.5958, "lng": -120.1376, "radius": 2500 }] },
-  { "name": "Los Olivos", "state": "CA", "centers": [{ "lat": 34.6678, "lng": -120.1149, "radius": 3000 }] },
-  { "name": "Paso Robles", "state": "CA", "centers": [{ "lat": 35.6266, "lng": -120.691, "radius": 5000 }] },
-  { "name": "San Luis Obispo", "state": "CA", "centers": [{ "lat": 35.2828, "lng": -120.6596, "radius": 5000 }] },
-  { "name": "Cambria", "state": "CA", "centers": [{ "lat": 35.5641, "lng": -121.0807, "radius": 4000 }] },
-  { "name": "Morro Bay", "state": "CA", "centers": [{ "lat": 35.3658, "lng": -120.8499, "radius": 3000 }] },
-  { "name": "Half Moon Bay", "state": "CA", "centers": [{ "lat": 37.4636, "lng": -122.4286, "radius": 5000 }] },
-  { "name": "Mendocino", "state": "CA", "centers": [{ "lat": 39.3077, "lng": -123.7995, "radius": 3000 }] },
-  { "name": "Fort Bragg", "state": "CA", "centers": [{ "lat": 39.4457, "lng": -123.8053, "radius": 4000 }] },
-  { "name": "Eureka", "state": "CA", "centers": [{ "lat": 40.8021, "lng": -124.1637, "radius": 5000 }] },
-  { "name": "Arcata", "state": "CA", "centers": [{ "lat": 40.8665, "lng": -124.0828, "radius": 4000 }] },
-  { "name": "Ashland", "state": "OR", "centers": [{ "lat": 42.1946, "lng": -122.7095, "radius": 4000 }] },
-  { "name": "Bend", "state": "OR", "centers": [{ "lat": 44.0582, "lng": -121.3153, "radius": 6000 }] },
-  { "name": "Hood River", "state": "OR", "centers": [{ "lat": 45.7054, "lng": -121.5215, "radius": 4000 }] },
-  { "name": "Cannon Beach", "state": "OR", "centers": [{ "lat": 45.8918, "lng": -123.9615, "radius": 3000 }] },
-  { "name": "Astoria", "state": "OR", "centers": [{ "lat": 46.1879, "lng": -123.8313, "radius": 4000 }] },
-  { "name": "Newport", "state": "OR", "centers": [{ "lat": 44.6368, "lng": -124.0535, "radius": 4000 }] },
-  { "name": "Leavenworth", "state": "WA", "centers": [{ "lat": 47.5962, "lng": -120.6615, "radius": 3000 }] },
-  { "name": "Walla Walla", "state": "WA", "centers": [{ "lat": 46.0646, "lng": -118.343, "radius": 5000 }] },
-  { "name": "Port Townsend", "state": "WA", "centers": [{ "lat": 48.117, "lng": -122.7604, "radius": 4000 }] },
-  { "name": "Friday Harbor", "state": "WA", "centers": [{ "lat": 48.5343, "lng": -123.0171, "radius": 3000 }] },
-  { "name": "Bellingham", "state": "WA", "centers": [{ "lat": 48.7519, "lng": -122.4787, "radius": 6000 }] },
-  { "name": "Durango", "state": "CO", "centers": [{ "lat": 37.2753, "lng": -107.8801, "radius": 4000 }] },
-  { "name": "Telluride", "state": "CO", "centers": [{ "lat": 37.9375, "lng": -107.8123, "radius": 2500 }] },
-  { "name": "Steamboat Springs", "state": "CO", "centers": [{ "lat": 40.485, "lng": -106.8317, "radius": 5000 }] },
-  { "name": "Estes Park", "state": "CO", "centers": [{ "lat": 40.3772, "lng": -105.5217, "radius": 4000 }] },
-  { "name": "Jackson", "state": "WY", "centers": [{ "lat": 43.4799, "lng": -110.7624, "radius": 4000 }] },
-  { "name": "Bozeman", "state": "MT", "centers": [{ "lat": 45.677, "lng": -111.0429, "radius": 5000 }] },
-  { "name": "Whitefish", "state": "MT", "centers": [{ "lat": 48.4111, "lng": -114.3376, "radius": 4000 }] },
-  { "name": "Moab", "state": "UT", "centers": [{ "lat": 38.5733, "lng": -109.5498, "radius": 4000 }] },
-  { "name": "Ketchum / Sun Valley", "state": "ID", "centers": [{ "lat": 43.6807, "lng": -114.3637, "radius": 4000 }] },
-  { "name": "Coeur d'Alene", "state": "ID", "centers": [{ "lat": 47.6777, "lng": -116.7805, "radius": 5000 }] },
-  { "name": "Deadwood", "state": "SD", "centers": [{ "lat": 44.3767, "lng": -103.7296, "radius": 3000 }] },
-  { "name": "Rapid City", "state": "SD", "centers": [{ "lat": 44.0805, "lng": -103.231, "radius": 6000 }] },
-  { "name": "Fredericksburg", "state": "TX", "centers": [{ "lat": 30.2752, "lng": -98.872, "radius": 4000 }] },
-  { "name": "Eureka Springs", "state": "AR", "centers": [{ "lat": 36.4012, "lng": -93.7377, "radius": 3000 }] },
-  { "name": "Hot Springs", "state": "AR", "centers": [{ "lat": 34.5037, "lng": -93.0552, "radius": 5000 }] },
-  { "name": "Branson", "state": "MO", "centers": [{ "lat": 36.6437, "lng": -93.2185, "radius": 6000 }] },
-  { "name": "Hermann", "state": "MO", "centers": [{ "lat": 38.7042, "lng": -91.4371, "radius": 3000 }] },
-  { "name": "Galena", "state": "IL", "centers": [{ "lat": 42.4167, "lng": -90.429, "radius": 3000 }] },
+  {
+    "name": "Santa Barbara",
+    "state": "CA",
+    "population": 86422,
+    "centers": [{ "lat": 34.4208, "lng": -119.6982, "radius": 5000 }]
+  },
+  {
+    "name": "Newport",
+    "state": "RI",
+    "population": 24251,
+    "centers": [{ "lat": 41.4901, "lng": -71.3128, "radius": 4000 }]
+  },
+  {
+    "name": "Portland",
+    "state": "ME",
+    "population": 69911,
+    "centers": [{ "lat": 43.6591, "lng": -70.2568, "radius": 4000 }]
+  },
+  {
+    "name": "Sarasota",
+    "state": "FL",
+    "population": 58458,
+    "centers": [{ "lat": 27.3364, "lng": -82.5307, "radius": 6000 }]
+  },
+  {
+    "name": "Naples",
+    "state": "FL",
+    "population": 20114,
+    "centers": [{ "lat": 26.142, "lng": -81.7948, "radius": 6000 }]
+  },
+  {
+    "name": "Park City",
+    "state": "UT",
+    "population": 8587,
+    "centers": [{ "lat": 40.6461, "lng": -111.498, "radius": 5000 }]
+  },
+  {
+    "name": "Taos",
+    "state": "NM",
+    "population": 6526,
+    "centers": [{ "lat": 36.4072, "lng": -105.5731, "radius": 5000 }]
+  },
+  {
+    "name": "Healdsburg",
+    "state": "CA",
+    "population": 11172,
+    "centers": [{ "lat": 38.6105, "lng": -122.8692, "radius": 3000 }]
+  },
+  {
+    "name": "Lexington",
+    "state": "KY",
+    "population": 329751,
+    "population_note": "Vintage 2025 Lexington-Fayette urban county.",
+    "centers": [{ "lat": 38.0464, "lng": -84.497, "radius": 5000 }]
+  },
+  {
+    "name": "Louisville",
+    "state": "KY",
+    "population": 641962,
+    "population_note": "Vintage 2025 Louisville/Jefferson County metro government (balance). Consolidated government total is 795,222.",
+    "centers": [{ "lat": 38.2527, "lng": -85.7585, "radius": 6000 }]
+  },
+  {
+    "name": "Bardstown",
+    "state": "KY",
+    "population": 14161,
+    "centers": [{ "lat": 37.8092, "lng": -85.4669, "radius": 4000 }]
+  },
+  {
+    "name": "Chattanooga",
+    "state": "TN",
+    "population": 194144,
+    "centers": [{ "lat": 35.0456, "lng": -85.3097, "radius": 5000 }]
+  },
+  {
+    "name": "Knoxville",
+    "state": "TN",
+    "population": 202021,
+    "centers": [{ "lat": 35.9606, "lng": -83.9207, "radius": 5000 }]
+  },
+  {
+    "name": "Franklin",
+    "state": "TN",
+    "population": 90226,
+    "centers": [{ "lat": 35.9251, "lng": -86.8689, "radius": 4000 }]
+  },
+  {
+    "name": "Hendersonville",
+    "state": "NC",
+    "population": 15867,
+    "centers": [{ "lat": 35.3187, "lng": -82.461, "radius": 4000 }]
+  },
+  {
+    "name": "Boone",
+    "state": "NC",
+    "population": 19929,
+    "centers": [{ "lat": 36.2168, "lng": -81.6746, "radius": 4000 }]
+  },
+  {
+    "name": "Blowing Rock",
+    "state": "NC",
+    "population": 1324,
+    "centers": [{ "lat": 36.1351, "lng": -81.6779, "radius": 3000 }]
+  },
+  {
+    "name": "Wilmington",
+    "state": "NC",
+    "population": 126809,
+    "centers": [{ "lat": 34.2357, "lng": -77.9466, "radius": 5000 }]
+  },
+  {
+    "name": "Beaufort",
+    "state": "SC",
+    "population": 15775,
+    "centers": [{ "lat": 32.4316, "lng": -80.6698, "radius": 4000 }]
+  },
+  {
+    "name": "Hilton Head Island",
+    "state": "SC",
+    "population": 38196,
+    "centers": [{ "lat": 32.19, "lng": -80.74, "radius": 7000 }]
+  },
+  {
+    "name": "Myrtle Beach",
+    "state": "SC",
+    "population": 40937,
+    "centers": [{ "lat": 33.6891, "lng": -78.8867, "radius": 6000 }]
+  },
+  {
+    "name": "Blue Ridge",
+    "state": "GA",
+    "population": 1297,
+    "centers": [{ "lat": 34.864, "lng": -84.3241, "radius": 4000 }]
+  },
+  {
+    "name": "Helen",
+    "state": "GA",
+    "population": 631,
+    "centers": [{ "lat": 34.7012, "lng": -83.7313, "radius": 3000 }]
+  },
+  {
+    "name": "Dahlonega",
+    "state": "GA",
+    "population": 7918,
+    "centers": [{ "lat": 34.5326, "lng": -83.9849, "radius": 4000 }]
+  },
+  {
+    "name": "Madison",
+    "state": "GA",
+    "population": 5179,
+    "centers": [{ "lat": 33.5957, "lng": -83.468, "radius": 3000 }]
+  },
+  {
+    "name": "Jekyll Island",
+    "state": "GA",
+    "population": 866,
+    "population_note": "2020 Census, Jekyll Island CDP (866). Not in the Vintage 2025 place estimates; ACS 2020-2024 is 769 +/-301.",
+    "island": true,
+    "no_expand": true,
+    "centers": [{ "lat": 31.0688, "lng": -81.4182, "radius": 5000 }]
+  },
+  {
+    "name": "St. Simons Island",
+    "state": "GA",
+    "population": 14982,
+    "population_note": "2020 Census, St. Simons CDP (14,982). Not in the Vintage 2025 place estimates.",
+    "centers": [{ "lat": 31.16, "lng": -81.38, "radius": 5000 }]
+  },
+  {
+    "name": "Amelia Island / Fernandina Beach",
+    "state": "FL",
+    "population": 13869,
+    "population_note": "Vintage 2025 Fernandina Beach city. Unincorporated Amelia Island is not a separate place estimate.",
+    "centers": [{ "lat": 30.6697, "lng": -81.4626, "radius": 5000 }]
+  },
+  {
+    "name": "Destin",
+    "state": "FL",
+    "population": 14046,
+    "centers": [{ "lat": 30.3935, "lng": -86.4958, "radius": 6000 }]
+  },
+  {
+    "name": "Seaside",
+    "state": "FL",
+    "population": 2000,
+    "population_note": "No Census place and no Vintage 2025 estimate. Unincorporated Walton County community of a few hundred homes; 2,000 is a T1 placeholder, not Walton County.",
+    "centers": [{ "lat": 30.321, "lng": -86.14, "radius": 4000 }]
+  },
+  {
+    "name": "Panama City Beach",
+    "state": "FL",
+    "population": 20375,
+    "centers": [{ "lat": 30.1766, "lng": -85.8055, "radius": 7000 }]
+  },
+  {
+    "name": "Crystal River",
+    "state": "FL",
+    "population": 3618,
+    "centers": [{ "lat": 28.9025, "lng": -82.5926, "radius": 5000 }]
+  },
+  {
+    "name": "Mount Dora",
+    "state": "FL",
+    "population": 18791,
+    "centers": [{ "lat": 28.8025, "lng": -81.6445, "radius": 3000 }]
+  },
+  {
+    "name": "Delray Beach",
+    "state": "FL",
+    "population": 69809,
+    "centers": [{ "lat": 26.4615, "lng": -80.0728, "radius": 4000 }]
+  },
+  {
+    "name": "Winter Park",
+    "state": "FL",
+    "population": 30444,
+    "centers": [{ "lat": 28.5999, "lng": -81.3392, "radius": 4000 }]
+  },
+  {
+    "name": "Dunedin",
+    "state": "FL",
+    "population": 35227,
+    "centers": [{ "lat": 28.0197, "lng": -82.7718, "radius": 3000 }]
+  },
+  {
+    "name": "Tarpon Springs",
+    "state": "FL",
+    "population": 25602,
+    "centers": [{ "lat": 28.15, "lng": -82.757, "radius": 4000 }]
+  },
+  {
+    "name": "St. Petersburg",
+    "state": "FL",
+    "population": 264033,
+    "centers": [{ "lat": 27.7731, "lng": -82.64, "radius": 6000 }]
+  },
+  {
+    "name": "Clearwater Beach",
+    "state": "FL",
+    "population": 114364,
+    "population_note": "Vintage 2025 Clearwater city. Clearwater Beach is not a separate census place.",
+    "centers": [{ "lat": 27.9776, "lng": -82.827, "radius": 3000 }]
+  },
+  {
+    "name": "Marco Island",
+    "state": "FL",
+    "population": 16421,
+    "centers": [{ "lat": 25.9412, "lng": -81.7184, "radius": 5000 }]
+  },
+  {
+    "name": "Sanibel Island",
+    "state": "FL",
+    "population": 6303,
+    "centers": [{ "lat": 26.4434, "lng": -82.1, "radius": 6000 }]
+  },
+  {
+    "name": "Galveston",
+    "state": "TX",
+    "population": 53636,
+    "centers": [{ "lat": 29.3013, "lng": -94.7977, "radius": 6000 }]
+  },
+  {
+    "name": "New Braunfels",
+    "state": "TX",
+    "population": 122492,
+    "centers": [{ "lat": 29.703, "lng": -98.1245, "radius": 5000 }]
+  },
+  {
+    "name": "Wimberley",
+    "state": "TX",
+    "population": 2909,
+    "centers": [{ "lat": 29.9974, "lng": -98.0986, "radius": 4000 }]
+  },
+  {
+    "name": "Dripping Springs",
+    "state": "TX",
+    "population": 11167,
+    "centers": [{ "lat": 30.1902, "lng": -98.0867, "radius": 5000 }]
+  },
+  {
+    "name": "Georgetown",
+    "state": "TX",
+    "population": 106907,
+    "centers": [{ "lat": 30.6333, "lng": -97.678, "radius": 5000 }]
+  },
+  {
+    "name": "Marfa",
+    "state": "TX",
+    "population": 1574,
+    "centers": [{ "lat": 30.3094, "lng": -104.0206, "radius": 3000 }]
+  },
+  {
+    "name": "Alpine",
+    "state": "TX",
+    "population": 5989,
+    "centers": [{ "lat": 30.3585, "lng": -103.661, "radius": 4000 }]
+  },
+  {
+    "name": "Ruidoso",
+    "state": "NM",
+    "population": 7580,
+    "centers": [{ "lat": 33.3317, "lng": -105.673, "radius": 5000 }]
+  },
+  {
+    "name": "Las Cruces",
+    "state": "NM",
+    "population": 116978,
+    "centers": [{ "lat": 32.3199, "lng": -106.7637, "radius": 6000 }]
+  },
+  {
+    "name": "Silver City",
+    "state": "NM",
+    "population": 9284,
+    "centers": [{ "lat": 32.7701, "lng": -108.2803, "radius": 4000 }]
+  },
+  {
+    "name": "Prescott",
+    "state": "AZ",
+    "population": 48420,
+    "centers": [{ "lat": 34.54, "lng": -112.4685, "radius": 5000 }]
+  },
+  {
+    "name": "Cottonwood",
+    "state": "AZ",
+    "population": 12709,
+    "centers": [{ "lat": 34.7392, "lng": -112.0099, "radius": 4000 }]
+  },
+  {
+    "name": "Jerome",
+    "state": "AZ",
+    "population": 452,
+    "centers": [{ "lat": 34.7489, "lng": -112.1138, "radius": 2000 }]
+  },
+  {
+    "name": "Bisbee",
+    "state": "AZ",
+    "population": 4860,
+    "centers": [{ "lat": 31.4482, "lng": -109.9284, "radius": 3000 }]
+  },
+  {
+    "name": "Page",
+    "state": "AZ",
+    "population": 7147,
+    "centers": [{ "lat": 36.9147, "lng": -111.4558, "radius": 5000 }]
+  },
+  {
+    "name": "Williams",
+    "state": "AZ",
+    "population": 3473,
+    "centers": [{ "lat": 35.2495, "lng": -112.191, "radius": 3000 }]
+  },
+  {
+    "name": "Lake Havasu City",
+    "state": "AZ",
+    "population": 59358,
+    "centers": [{ "lat": 34.4839, "lng": -114.3225, "radius": 6000 }]
+  },
+  {
+    "name": "Palm Springs",
+    "state": "CA",
+    "population": 45315,
+    "centers": [{ "lat": 33.8303, "lng": -116.5453, "radius": 5000 }]
+  },
+  {
+    "name": "Palm Desert",
+    "state": "CA",
+    "population": 53259,
+    "centers": [{ "lat": 33.7222, "lng": -116.3745, "radius": 5000 }]
+  },
+  {
+    "name": "Ojai",
+    "state": "CA",
+    "population": 7474,
+    "centers": [{ "lat": 34.448, "lng": -119.2429, "radius": 3000 }]
+  },
+  {
+    "name": "Solvang",
+    "state": "CA",
+    "population": 5944,
+    "centers": [{ "lat": 34.5958, "lng": -120.1376, "radius": 2500 }]
+  },
+  {
+    "name": "Los Olivos",
+    "state": "CA",
+    "population": 1202,
+    "population_note": "2020 Census, Los Olivos CDP (1,202). Not in the Vintage 2025 place estimates.",
+    "centers": [{ "lat": 34.6678, "lng": -120.1149, "radius": 3000 }]
+  },
+  {
+    "name": "Paso Robles",
+    "state": "CA",
+    "population": 31626,
+    "centers": [{ "lat": 35.6266, "lng": -120.691, "radius": 5000 }]
+  },
+  {
+    "name": "San Luis Obispo",
+    "state": "CA",
+    "population": 50636,
+    "centers": [{ "lat": 35.2828, "lng": -120.6596, "radius": 5000 }]
+  },
+  {
+    "name": "Cambria",
+    "state": "CA",
+    "population": 5678,
+    "population_note": "2020 Census, Cambria CDP (5,678). Not in the Vintage 2025 place estimates.",
+    "centers": [{ "lat": 35.5641, "lng": -121.0807, "radius": 4000 }]
+  },
+  {
+    "name": "Morro Bay",
+    "state": "CA",
+    "population": 10613,
+    "centers": [{ "lat": 35.3658, "lng": -120.8499, "radius": 3000 }]
+  },
+  {
+    "name": "Half Moon Bay",
+    "state": "CA",
+    "population": 11287,
+    "centers": [{ "lat": 37.4636, "lng": -122.4286, "radius": 5000 }]
+  },
+  {
+    "name": "Mendocino",
+    "state": "CA",
+    "population": 932,
+    "population_note": "2020 Census, Mendocino CDP (932). Not in the Vintage 2025 place estimates.",
+    "centers": [{ "lat": 39.3077, "lng": -123.7995, "radius": 3000 }]
+  },
+  {
+    "name": "Fort Bragg",
+    "state": "CA",
+    "population": 6946,
+    "centers": [{ "lat": 39.4457, "lng": -123.8053, "radius": 4000 }]
+  },
+  {
+    "name": "Eureka",
+    "state": "CA",
+    "population": 25304,
+    "centers": [{ "lat": 40.8021, "lng": -124.1637, "radius": 5000 }]
+  },
+  {
+    "name": "Arcata",
+    "state": "CA",
+    "population": 19047,
+    "centers": [{ "lat": 40.8665, "lng": -124.0828, "radius": 4000 }]
+  },
+  {
+    "name": "Ashland",
+    "state": "OR",
+    "population": 20889,
+    "centers": [{ "lat": 42.1946, "lng": -122.7095, "radius": 4000 }]
+  },
+  {
+    "name": "Bend",
+    "state": "OR",
+    "population": 107342,
+    "centers": [{ "lat": 44.0582, "lng": -121.3153, "radius": 6000 }]
+  },
+  {
+    "name": "Hood River",
+    "state": "OR",
+    "population": 8315,
+    "centers": [{ "lat": 45.7054, "lng": -121.5215, "radius": 4000 }]
+  },
+  {
+    "name": "Cannon Beach",
+    "state": "OR",
+    "population": 1512,
+    "centers": [{ "lat": 45.8918, "lng": -123.9615, "radius": 3000 }]
+  },
+  {
+    "name": "Astoria",
+    "state": "OR",
+    "population": 9838,
+    "centers": [{ "lat": 46.1879, "lng": -123.8313, "radius": 4000 }]
+  },
+  {
+    "name": "Newport",
+    "state": "OR",
+    "population": 10383,
+    "centers": [{ "lat": 44.6368, "lng": -124.0535, "radius": 4000 }]
+  },
+  {
+    "name": "Leavenworth",
+    "state": "WA",
+    "population": 3373,
+    "centers": [{ "lat": 47.5962, "lng": -120.6615, "radius": 3000 }]
+  },
+  {
+    "name": "Walla Walla",
+    "state": "WA",
+    "population": 34058,
+    "centers": [{ "lat": 46.0646, "lng": -118.343, "radius": 5000 }]
+  },
+  {
+    "name": "Port Townsend",
+    "state": "WA",
+    "population": 10678,
+    "centers": [{ "lat": 48.117, "lng": -122.7604, "radius": 4000 }]
+  },
+  {
+    "name": "Friday Harbor",
+    "state": "WA",
+    "population": 2729,
+    "centers": [{ "lat": 48.5343, "lng": -123.0171, "radius": 3000 }]
+  },
+  {
+    "name": "Bellingham",
+    "state": "WA",
+    "population": 96395,
+    "centers": [{ "lat": 48.7519, "lng": -122.4787, "radius": 6000 }]
+  },
+  {
+    "name": "Durango",
+    "state": "CO",
+    "population": 19733,
+    "centers": [{ "lat": 37.2753, "lng": -107.8801, "radius": 4000 }]
+  },
+  {
+    "name": "Telluride",
+    "state": "CO",
+    "population": 2454,
+    "centers": [{ "lat": 37.9375, "lng": -107.8123, "radius": 2500 }]
+  },
+  {
+    "name": "Steamboat Springs",
+    "state": "CO",
+    "population": 13557,
+    "centers": [{ "lat": 40.485, "lng": -106.8317, "radius": 5000 }]
+  },
+  {
+    "name": "Estes Park",
+    "state": "CO",
+    "population": 5780,
+    "centers": [{ "lat": 40.3772, "lng": -105.5217, "radius": 4000 }]
+  },
+  {
+    "name": "Jackson",
+    "state": "WY",
+    "population": 10720,
+    "centers": [{ "lat": 43.4799, "lng": -110.7624, "radius": 4000 }]
+  },
+  {
+    "name": "Bozeman",
+    "state": "MT",
+    "population": 58814,
+    "centers": [{ "lat": 45.677, "lng": -111.0429, "radius": 5000 }]
+  },
+  {
+    "name": "Whitefish",
+    "state": "MT",
+    "population": 9358,
+    "centers": [{ "lat": 48.4111, "lng": -114.3376, "radius": 4000 }]
+  },
+  {
+    "name": "Moab",
+    "state": "UT",
+    "population": 5206,
+    "centers": [{ "lat": 38.5733, "lng": -109.5498, "radius": 4000 }]
+  },
+  {
+    "name": "Ketchum / Sun Valley",
+    "state": "ID",
+    "population": 5419,
+    "population_note": "Sum of Vintage 2025 place estimates: Ketchum city 3,643 + Sun Valley city 1,776.",
+    "centers": [{ "lat": 43.6807, "lng": -114.3637, "radius": 4000 }]
+  },
+  {
+    "name": "Coeur d'Alene",
+    "state": "ID",
+    "population": 58179,
+    "centers": [{ "lat": 47.6777, "lng": -116.7805, "radius": 5000 }]
+  },
+  {
+    "name": "Deadwood",
+    "state": "SD",
+    "population": 1360,
+    "centers": [{ "lat": 44.3767, "lng": -103.7296, "radius": 3000 }]
+  },
+  {
+    "name": "Rapid City",
+    "state": "SD",
+    "population": 80589,
+    "centers": [{ "lat": 44.0805, "lng": -103.231, "radius": 6000 }]
+  },
+  {
+    "name": "Fredericksburg",
+    "state": "TX",
+    "population": 11893,
+    "centers": [{ "lat": 30.2752, "lng": -98.872, "radius": 4000 }]
+  },
+  {
+    "name": "Eureka Springs",
+    "state": "AR",
+    "population": 2258,
+    "centers": [{ "lat": 36.4012, "lng": -93.7377, "radius": 3000 }]
+  },
+  {
+    "name": "Hot Springs",
+    "state": "AR",
+    "population": 37979,
+    "centers": [{ "lat": 34.5037, "lng": -93.0552, "radius": 5000 }]
+  },
+  {
+    "name": "Branson",
+    "state": "MO",
+    "population": 12921,
+    "centers": [{ "lat": 36.6437, "lng": -93.2185, "radius": 6000 }]
+  },
+  {
+    "name": "Hermann",
+    "state": "MO",
+    "population": 2221,
+    "centers": [{ "lat": 38.7042, "lng": -91.4371, "radius": 3000 }]
+  },
+  {
+    "name": "Galena",
+    "state": "IL",
+    "population": 3210,
+    "centers": [{ "lat": 42.4167, "lng": -90.429, "radius": 3000 }]
+  },
   {
     "name": "Door County",
     "state": "WI",
+    "population": 30616,
+    "population_note": "Vintage 2025 Door County. The destination is the county, not one city.",
     "centers": [
       { "lat": 45.1283, "lng": -87.244, "radius": 4000 },
       { "lat": 44.8342, "lng": -87.377, "radius": 4000 }
     ]
   },
-  { "name": "Lake Geneva", "state": "WI", "centers": [{ "lat": 42.5917, "lng": -88.4334, "radius": 4000 }] },
-  { "name": "Traverse City", "state": "MI", "centers": [{ "lat": 44.7631, "lng": -85.6206, "radius": 5000 }] },
-  { "name": "Mackinac Island", "state": "MI", "centers": [{ "lat": 45.8492, "lng": -84.6189, "radius": 3000 }] },
-  { "name": "Saugatuck", "state": "MI", "centers": [{ "lat": 42.6556, "lng": -86.2034, "radius": 3000 }] },
-  { "name": "Duluth", "state": "MN", "centers": [{ "lat": 46.7867, "lng": -92.1005, "radius": 5000 }] },
-  { "name": "Stillwater", "state": "MN", "centers": [{ "lat": 45.0564, "lng": -92.806, "radius": 3000 }] },
-  { "name": "Bar Harbor", "state": "ME", "centers": [{ "lat": 44.3876, "lng": -68.2039, "radius": 3000 }] },
-  { "name": "Kennebunkport", "state": "ME", "centers": [{ "lat": 43.3618, "lng": -70.4767, "radius": 3000 }] },
+  {
+    "name": "Lake Geneva",
+    "state": "WI",
+    "population": 8818,
+    "centers": [{ "lat": 42.5917, "lng": -88.4334, "radius": 4000 }]
+  },
+  {
+    "name": "Traverse City",
+    "state": "MI",
+    "population": 15832,
+    "centers": [{ "lat": 44.7631, "lng": -85.6206, "radius": 5000 }]
+  },
+  {
+    "name": "Mackinac Island",
+    "state": "MI",
+    "population": 617,
+    "island": true,
+    "no_expand": true,
+    "centers": [{ "lat": 45.8492, "lng": -84.6189, "radius": 3000 }]
+  },
+  {
+    "name": "Saugatuck",
+    "state": "MI",
+    "population": 882,
+    "centers": [{ "lat": 42.6556, "lng": -86.2034, "radius": 3000 }]
+  },
+  {
+    "name": "Duluth",
+    "state": "MN",
+    "population": 88330,
+    "centers": [{ "lat": 46.7867, "lng": -92.1005, "radius": 5000 }]
+  },
+  {
+    "name": "Stillwater",
+    "state": "MN",
+    "population": 19354,
+    "centers": [{ "lat": 45.0564, "lng": -92.806, "radius": 3000 }]
+  },
+  {
+    "name": "Bar Harbor",
+    "state": "ME",
+    "population": 5352,
+    "centers": [{ "lat": 44.3876, "lng": -68.2039, "radius": 3000 }]
+  },
+  {
+    "name": "Kennebunkport",
+    "state": "ME",
+    "population": 3717,
+    "centers": [{ "lat": 43.3618, "lng": -70.4767, "radius": 3000 }]
+  },
   {
     "name": "Cape Cod",
     "state": "MA",
+    "population": 233539,
+    "population_note": "Vintage 2025 Barnstable County.",
     "centers": [
       { "lat": 42.0526, "lng": -70.1867, "radius": 2500 },
       { "lat": 41.6821, "lng": -69.9597, "radius": 3000 }
     ]
   },
-  { "name": "Nantucket", "state": "MA", "centers": [{ "lat": 41.2835, "lng": -70.0995, "radius": 3000 }] },
+  {
+    "name": "Nantucket",
+    "state": "MA",
+    "population": 14758,
+    "centers": [{ "lat": 41.2835, "lng": -70.0995, "radius": 3000 }]
+  },
   {
     "name": "Martha's Vineyard",
     "state": "MA",
+    "population": 21219,
+    "population_note": "Vintage 2025 Dukes County.",
     "centers": [
       { "lat": 41.4543, "lng": -70.5619, "radius": 2500 },
       { "lat": 41.389, "lng": -70.5134, "radius": 2500 }
     ]
   },
-  { "name": "Stowe", "state": "VT", "centers": [{ "lat": 44.4654, "lng": -72.6874, "radius": 4000 }] },
-  { "name": "Burlington", "state": "VT", "centers": [{ "lat": 44.4759, "lng": -73.2121, "radius": 4000 }] },
-  { "name": "Lake Placid", "state": "NY", "centers": [{ "lat": 44.2795, "lng": -73.9799, "radius": 3000 }] },
-  { "name": "Niagara Falls", "state": "NY", "centers": [{ "lat": 43.0962, "lng": -79.0377, "radius": 4000 }] },
-  { "name": "Cape May", "state": "NJ", "centers": [{ "lat": 38.9351, "lng": -74.906, "radius": 3000 }] },
-  { "name": "Annapolis", "state": "MD", "centers": [{ "lat": 38.9784, "lng": -76.4922, "radius": 3500 }] },
-  { "name": "Williamsburg", "state": "VA", "centers": [{ "lat": 37.2707, "lng": -76.7075, "radius": 4000 }] },
-  { "name": "Lancaster", "state": "PA", "centers": [{ "lat": 40.0379, "lng": -76.3055, "radius": 4000 }] },
-  { "name": "Gettysburg", "state": "PA", "centers": [{ "lat": 39.8309, "lng": -77.2311, "radius": 3000 }] },
-  { "name": "Outer Banks", "state": "NC", "centers": [{ "lat": 36.0307, "lng": -75.676, "radius": 7000 }] },
-  { "name": "Gulf Shores", "state": "AL", "centers": [{ "lat": 30.246, "lng": -87.7008, "radius": 6000 }] },
-  { "name": "South Lake Tahoe", "state": "CA", "centers": [{ "lat": 38.9399, "lng": -119.9772, "radius": 5000 }] },
-  { "name": "Sonoma", "state": "CA", "centers": [{ "lat": 38.2919, "lng": -122.458, "radius": 3000 }] },
-  { "name": "Laguna Beach", "state": "CA", "centers": [{ "lat": 33.5427, "lng": -117.7854, "radius": 4000 }] },
-  { "name": "Scottsdale", "state": "AZ", "centers": [{ "lat": 33.4942, "lng": -111.9261, "radius": 5000 }] },
-  { "name": "Tucson", "state": "AZ", "centers": [{ "lat": 32.2226, "lng": -110.9747, "radius": 6000 }] },
-  { "name": "Aspen", "state": "CO", "centers": [{ "lat": 39.1911, "lng": -106.8175, "radius": 2500 }] },
-  { "name": "Vail", "state": "CO", "centers": [{ "lat": 39.6403, "lng": -106.3742, "radius": 3500 }] },
-  { "name": "Breckenridge", "state": "CO", "centers": [{ "lat": 39.4817, "lng": -106.0384, "radius": 3000 }] },
+  {
+    "name": "Stowe",
+    "state": "VT",
+    "population": 5325,
+    "centers": [{ "lat": 44.4654, "lng": -72.6874, "radius": 4000 }]
+  },
+  {
+    "name": "Burlington",
+    "state": "VT",
+    "population": 44019,
+    "centers": [{ "lat": 44.4759, "lng": -73.2121, "radius": 4000 }]
+  },
+  {
+    "name": "Lake Placid",
+    "state": "NY",
+    "population": 2258,
+    "centers": [{ "lat": 44.2795, "lng": -73.9799, "radius": 3000 }]
+  },
+  {
+    "name": "Niagara Falls",
+    "state": "NY",
+    "population": 47255,
+    "centers": [{ "lat": 43.0962, "lng": -79.0377, "radius": 4000 }]
+  },
+  {
+    "name": "Cape May",
+    "state": "NJ",
+    "population": 2716,
+    "centers": [{ "lat": 38.9351, "lng": -74.906, "radius": 3000 }]
+  },
+  {
+    "name": "Annapolis",
+    "state": "MD",
+    "population": 40634,
+    "centers": [{ "lat": 38.9784, "lng": -76.4922, "radius": 3500 }]
+  },
+  {
+    "name": "Williamsburg",
+    "state": "VA",
+    "population": 15861,
+    "centers": [{ "lat": 37.2707, "lng": -76.7075, "radius": 4000 }]
+  },
+  {
+    "name": "Lancaster",
+    "state": "PA",
+    "population": 58366,
+    "centers": [{ "lat": 40.0379, "lng": -76.3055, "radius": 4000 }]
+  },
+  {
+    "name": "Gettysburg",
+    "state": "PA",
+    "population": 8365,
+    "centers": [{ "lat": 39.8309, "lng": -77.2311, "radius": 3000 }]
+  },
+  {
+    "name": "Outer Banks",
+    "state": "NC",
+    "population": 38245,
+    "population_note": "Vintage 2025 Dare County. Currituck and Hyde are not included.",
+    "centers": [{ "lat": 36.0307, "lng": -75.676, "radius": 7000 }]
+  },
+  {
+    "name": "Gulf Shores",
+    "state": "AL",
+    "population": 17394,
+    "centers": [{ "lat": 30.246, "lng": -87.7008, "radius": 6000 }]
+  },
+  {
+    "name": "South Lake Tahoe",
+    "state": "CA",
+    "population": 21115,
+    "centers": [{ "lat": 38.9399, "lng": -119.9772, "radius": 5000 }]
+  },
+  {
+    "name": "Sonoma",
+    "state": "CA",
+    "population": 10537,
+    "centers": [{ "lat": 38.2919, "lng": -122.458, "radius": 3000 }]
+  },
+  {
+    "name": "Laguna Beach",
+    "state": "CA",
+    "population": 22391,
+    "centers": [{ "lat": 33.5427, "lng": -117.7854, "radius": 4000 }]
+  },
+  {
+    "name": "Scottsdale",
+    "state": "AZ",
+    "population": 243006,
+    "centers": [{ "lat": 33.4942, "lng": -111.9261, "radius": 5000 }]
+  },
+  {
+    "name": "Tucson",
+    "state": "AZ",
+    "population": 548371,
+    "centers": [{ "lat": 32.2226, "lng": -110.9747, "radius": 6000 }]
+  },
+  {
+    "name": "Aspen",
+    "state": "CO",
+    "population": 6489,
+    "centers": [{ "lat": 39.1911, "lng": -106.8175, "radius": 2500 }]
+  },
+  {
+    "name": "Vail",
+    "state": "CO",
+    "population": 4407,
+    "centers": [{ "lat": 39.6403, "lng": -106.3742, "radius": 3500 }]
+  },
+  {
+    "name": "Breckenridge",
+    "state": "CO",
+    "population": 5015,
+    "centers": [{ "lat": 39.4817, "lng": -106.0384, "radius": 3000 }]
+  },
   {
     "name": "New Orleans",
     "state": "LA",
+    "population": 362154,
     "centers": [
       { "lat": 29.9584, "lng": -90.0644, "radius": 3500 },
-      { "lat": 29.935, "lng": -90.10, "radius": 4000 }
+      { "lat": 29.935, "lng": -90.1, "radius": 4000 }
     ]
   },
-  { "name": "Nashville", "state": "TN", "centers": [{ "lat": 36.158, "lng": -86.7816, "radius": 6000 }] },
-  { "name": "San Antonio", "state": "TX", "centers": [{ "lat": 29.4246, "lng": -98.4895, "radius": 6000 }] },
-  { "name": "Austin", "state": "TX", "centers": [{ "lat": 30.27, "lng": -97.745, "radius": 6500 }] },
-  { "name": "Memphis", "state": "TN", "centers": [{ "lat": 35.13, "lng": -90.02, "radius": 6000 }] },
+  {
+    "name": "Nashville",
+    "state": "TN",
+    "population": 721074,
+    "population_note": "Vintage 2025 Nashville-Davidson metropolitan government (balance). Consolidated government total is 745,904.",
+    "centers": [{ "lat": 36.158, "lng": -86.7816, "radius": 6000 }]
+  },
+  {
+    "name": "San Antonio",
+    "state": "TX",
+    "population": 1548422,
+    "centers": [{ "lat": 29.4246, "lng": -98.4895, "radius": 6000 }]
+  },
+  {
+    "name": "Austin",
+    "state": "TX",
+    "population": 1002632,
+    "centers": [{ "lat": 30.27, "lng": -97.745, "radius": 6500 }]
+  },
+  {
+    "name": "Memphis",
+    "state": "TN",
+    "population": 609647,
+    "centers": [{ "lat": 35.13, "lng": -90.02, "radius": 6000 }]
+  },
   {
     "name": "Dallas",
     "state": "TX",
+    "population": 1329491,
     "centers": [
-      { "lat": 32.81, "lng": -96.80, "radius": 7000 },
+      { "lat": 32.81, "lng": -96.8, "radius": 7000 },
       { "lat": 32.7487, "lng": -96.8288, "radius": 2000 }
     ]
   },
   {
     "name": "Houston",
     "state": "TX",
+    "population": 2397315,
     "centers": [
-      { "lat": 29.744, "lng": -95.40, "radius": 5000 },
-      { "lat": 29.80, "lng": -95.40, "radius": 5000 }
+      { "lat": 29.744, "lng": -95.4, "radius": 5000 },
+      { "lat": 29.8, "lng": -95.4, "radius": 5000 }
     ]
   },
   {
     "name": "Honolulu",
     "state": "HI",
+    "population": 341868,
+    "population_note": "Vintage 2025 Urban Honolulu CDP, not Honolulu County (988,703). The destination covers the urban core.",
     "centers": [
       { "lat": 21.2793, "lng": -157.8292, "radius": 3500 },
       { "lat": 21.304, "lng": -157.858, "radius": 4500 }
@@ -217,15 +964,25 @@
   {
     "name": "Maui",
     "state": "HI",
+    "population": 160592,
+    "population_note": "Vintage 2025 Maui County.",
     "centers": [
       { "lat": 20.73, "lng": -156.445, "radius": 6000 },
       { "lat": 20.93, "lng": -156.68, "radius": 5000 }
     ]
   },
-  { "name": "Kona", "state": "HI", "centers": [{ "lat": 19.64, "lng": -155.9969, "radius": 5000 }] },
+  {
+    "name": "Kona",
+    "state": "HI",
+    "population": 19713,
+    "population_note": "2020 Census, Kailua CDP (Kailua-Kona, 19,713). Not in the Vintage 2025 place estimates; Hawaii County would include Hilo.",
+    "centers": [{ "lat": 19.64, "lng": -155.9969, "radius": 5000 }]
+  },
   {
     "name": "Kauai",
     "state": "HI",
+    "population": 73400,
+    "population_note": "Vintage 2025 Kauai County.",
     "centers": [
       { "lat": 22.0752, "lng": -159.319, "radius": 5000 },
       { "lat": 21.879, "lng": -159.463, "radius": 4000 }
@@ -234,6 +991,7 @@
   {
     "name": "Orlando",
     "state": "FL",
+    "population": 333888,
     "centers": [
       { "lat": 28.548, "lng": -81.37, "radius": 3500 },
       { "lat": 28.45, "lng": -81.489, "radius": 3500 },

@@ -14,6 +14,38 @@
     "top_internal": 20,
     "candidates_stored": 30
   },
+  "tiers": [
+    { "id": "T1", "max_population": 4999 },
+    { "id": "T2", "max_population": 19999 },
+    { "id": "T3", "max_population": 99999 },
+    { "id": "T4", "max_population": 299999 },
+    { "id": "T5", "max_population": null }
+  ],
+  "neighborhoods": {
+    "t5_population_divisor": 250000,
+    "t5_min": 3,
+    "t5_max": 6,
+    "t4_count": 2,
+    "radius_m": 3500,
+    "kmeans_seed": 1,
+    "kmeans_iterations": 50,
+    "cap_per_neighborhood": {
+      "T4": 4,
+      "T5": 3
+    }
+  },
+  "expansion": {
+    "min_publishable": 10,
+    "radius_multiplier": 1.5,
+    "max_steps": 2,
+    "max_radius_factor": 2,
+    "tier_cap_m": {
+      "T1": 6000,
+      "T2": 8000,
+      "T3": 10000,
+      "T4": 8000
+    }
+  },
   "api": {
     "monthly_budget_usd": 0,
     "free_calls_per_month": {

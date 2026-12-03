@@ -5,7 +5,7 @@ import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, join, normalize, sep } from "node:path";
 import {
-  ROOT, config, db, logEvent, monthStart, monthSpendUsd, monthUsage, rerankCity, seedCities,
+  ROOT, config, db, isPublishable, logEvent, monthStart, monthSpendUsd, monthUsage, rerankCity, seedCities,
 } from "./lib/db.mjs";
 import { MAP_HEIGHT, MAP_WIDTH, projectPoint } from "./public/assets/map-projection.js";
 import { BudgetError, photoUri } from "./lib/places.mjs";
@@ -288,6 +288,37 @@ ${rows(cities, (c) => [
   });
 }
 
+function centersInUse(city) {
+  if (!city.centers_locked && city.neighborhood_centers_json) {
+    const parsed = JSON.parse(city.neighborhood_centers_json);
+    const centers = Array.isArray(parsed) ? parsed : parsed.centers;
+    if (centers?.length) return centers;
+  }
+  return JSON.parse(city.centers_json);
+}
+
+function formatKm(meters) {
+  return `${(meters / 1000).toFixed(1)} km`;
+}
+
+function coverageLine(city, restaurants) {
+  const centers = centersInUse(city);
+  const radii = [...new Set(centers.map((center) => center.radius))];
+  const radius = city.effective_radius_m
+    ? formatKm(city.effective_radius_m)
+    : radii.map(formatKm).join(" / ");
+  const publishable = restaurants.filter(isPublishable).length;
+  const published = restaurants.filter((restaurant) => restaurant.rank && restaurant.rank <= config.selection.top_public);
+  const counts = new Map();
+  for (const restaurant of published) {
+    const key = restaurant.center_index == null ? "unassigned" : String(restaurant.center_index + 1);
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  const breakdown = [...counts.entries()].map(([key, count]) => `${key}: ${count}`).join(", ") || "—";
+  const tier = city.tier ? `${city.tier} · pop ${Number(city.population).toLocaleString("en-US")}` : "tier unknown";
+  return `Candidates: ${restaurants.length} stored, ${publishable} publishable. Effective radius: ${radius}. Neighborhoods: ${centers.length}. Published top ${config.selection.top_public} by neighborhood: ${breakdown}. ${tier}.`;
+}
+
 function adminCity(slug, base) {
   const city = db.prepare("SELECT * FROM cities WHERE slug = ?").get(slug);
   if (!city) return null;
@@ -323,6 +354,7 @@ function adminCity(slug, base) {
 <p><a href="${base}admin">← Admin</a> · <a href="${base}best-restaurants/${esc(city.slug)}">Public page</a></p>
 <h1>${esc(city.name)}, ${esc(city.state)}</h1>
 <p>Top ${config.selection.top_public} are public. Candidates are ordered by rank, then score. Last refreshed ${esc(city.last_refreshed_at?.slice(0, 10) ?? "never")}.</p>
+<p>${esc(coverageLine(city, restaurants))}</p>
 ${forms || '<p class="notice">No candidates yet. Run scripts/refresh.mjs for this destination.</p>'}`,
   });
 }
