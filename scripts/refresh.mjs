@@ -5,8 +5,9 @@
 //   node --env-file=.env scripts/refresh.mjs charleston-sc savannah-ga
 //   node --env-file=.env scripts/refresh.mjs --all
 //   node --env-file=.env scripts/refresh.mjs --oldest 3   (least recently refreshed)
+//   node --env-file=.env scripts/refresh.mjs --new 98     (never-refreshed ones, up to 98 calls)
 import { config, db, now, rerankCity, seedCities, slugify, monthSpendUsd, monthUsage } from "../lib/db.mjs";
-import { BudgetError, searchNearby } from "../lib/places.mjs";
+import { BudgetError, searchNearby, searchText } from "../lib/places.mjs";
 import {
   distanceMeters,
   isChain,
@@ -43,22 +44,63 @@ function neighborhoodOf(place) {
   return null;
 }
 
+const LARGE = config.large_destinations ?? { slugs: [], queries: [], pages_per_query: 0 };
+const isLarge = (city) => LARGE.slugs.includes(city.slug);
+
+// Smallest latitude/longitude box that holds every search circle.
+function boundingRectangle(centers) {
+  const box = centers.map(({ lat, lng, radius }) => {
+    const dLat = radius / 111320;
+    const dLng = radius / (111320 * Math.cos((lat * Math.PI) / 180));
+    return [lat - dLat, lng - dLng, lat + dLat, lng + dLng];
+  });
+  return {
+    low: { latitude: Math.min(...box.map((b) => b[0])), longitude: Math.min(...box.map((b) => b[1])) },
+    high: { latitude: Math.max(...box.map((b) => b[2])), longitude: Math.max(...box.map((b) => b[3])) },
+  };
+}
+
+// Nearby Search tiles everywhere. Large destinations add several paged Text
+// Search queries, because 20 places per tile miss well-known spots there.
+// The queries leave out the city name so places with another postal town
+// (Lake Buena Vista inside Orlando's area) are not ranked down.
+async function* searchResults(city, centers) {
+  for (const center of centers) {
+    for (const tile of searchTiles(center)) yield* await searchNearby(tile, city.slug);
+  }
+  if (!isLarge(city)) return;
+  const rectangle = boundingRectangle(centers);
+  for (const query of LARGE.queries) {
+    let pageToken = null;
+    for (let page = 0; page < LARGE.pages_per_query; page++) {
+      const result = await searchText({ query, rectangle, pageToken, minRating: LARGE.min_rating }, city.slug);
+      yield* result.places;
+      pageToken = result.nextPageToken;
+      if (!pageToken) break;
+    }
+  }
+}
+
+// Upper bound on the API calls one refresh of the destination makes.
+function searchCost(city) {
+  return {
+    nearby: JSON.parse(city.centers_json).reduce((sum, center) => sum + searchTiles(center).length, 0),
+    text: isLarge(city) ? LARGE.queries.length * LARGE.pages_per_query : 0,
+  };
+}
+
 async function fetchCandidates(city) {
   const centers = JSON.parse(city.centers_json);
   const byId = new Map();
-  for (const center of centers) {
-    for (const tile of searchTiles(center)) {
-      for (const place of await searchNearby(tile, city.slug)) {
-        if (!place.id || !place.location) continue;
-        const location = { lat: place.location.latitude, lng: place.location.longitude };
-        if (!centers.some((c) => distanceMeters(c, location) <= c.radius)) continue;
-        // A search circle can cross a state line (Alexandria, VA reaches
-        // National Harbor, MD); those places belong to another destination.
-        const state = stateOf(place);
-        if (state && state !== city.state) continue;
-        byId.set(place.id, place);
-      }
-    }
+  for await (const place of searchResults(city, centers)) {
+    if (!place.id || !place.location) continue;
+    const location = { lat: place.location.latitude, lng: place.location.longitude };
+    if (!centers.some((c) => distanceMeters(c, location) <= c.radius)) continue;
+    // A search circle can cross a state line (Alexandria, VA reaches
+    // National Harbor, MD); those places belong to another destination.
+    const state = stateOf(place);
+    if (state && state !== city.state) continue;
+    byId.set(place.id, place);
   }
   const candidates = [...byId.values()].map((place) => {
     // Some listings pad the name with keywords: "Name | Restaurant In Town".
@@ -171,21 +213,51 @@ function printReview(city, candidates) {
 }
 
 seedCities();
+// Destinations that have never been refreshed, in list order, then large
+// destinations refreshed before their search changed, as many as fit in
+// `calls` Nearby Search requests (and the daily Text Search allowance). Used
+// by the daily timer so destinations fill in without running past Google's
+// daily quotas.
+function newDestinations(calls) {
+  const stale = db
+    .prepare("SELECT * FROM cities WHERE active = 1 AND last_refreshed_at < ? ORDER BY priority")
+    .all(LARGE.refill_refreshed_before ?? "")
+    .filter(isLarge);
+  const never = db.prepare("SELECT * FROM cities WHERE active = 1 AND last_refreshed_at IS NULL ORDER BY priority").all();
+  const picked = [];
+  const used = { nearby: 0, text: 0 };
+  for (const city of [...never, ...stale]) {
+    const cost = searchCost(city);
+    if (used.nearby + cost.nearby > calls || used.text + cost.text > (LARGE.text_calls_per_day ?? 0)) break;
+    picked.push(city);
+    used.nearby += cost.nearby;
+    used.text += cost.text;
+  }
+  return picked;
+}
+
 const args = process.argv.slice(2);
 const oldest = args.indexOf("--oldest");
+const fresh = args.indexOf("--new");
 const cities = args.includes("--all")
   ? db.prepare("SELECT * FROM cities WHERE active = 1 ORDER BY priority").all()
-  : oldest !== -1
-    ? db
-        .prepare("SELECT * FROM cities WHERE active = 1 ORDER BY last_refreshed_at IS NOT NULL, last_refreshed_at, priority LIMIT ?")
-        .all(Number(args[oldest + 1]) || 1)
-    : args.map((slug) => {
-      const city = db.prepare("SELECT * FROM cities WHERE slug = ?").get(slug);
-      if (!city) throw new Error(`Unknown destination: ${slug}`);
-      return city;
-    });
+  : fresh !== -1
+    ? newDestinations(Number(args[fresh + 1]) || 98)
+    : oldest !== -1
+      ? db
+          .prepare("SELECT * FROM cities WHERE active = 1 ORDER BY last_refreshed_at IS NOT NULL, last_refreshed_at, priority LIMIT ?")
+          .all(Number(args[oldest + 1]) || 1)
+      : args.map((slug) => {
+        const city = db.prepare("SELECT * FROM cities WHERE slug = ?").get(slug);
+        if (!city) throw new Error(`Unknown destination: ${slug}`);
+        return city;
+      });
 if (cities.length === 0) {
-  console.log("Usage: node --env-file=.env scripts/refresh.mjs <city-slug>… | --all | --oldest <n>");
+  if (fresh !== -1) {
+    console.log("No new destinations to fill.");
+    process.exit(0);
+  }
+  console.log("Usage: node --env-file=.env scripts/refresh.mjs <city-slug>… | --all | --oldest <n> | --new [calls]");
   process.exit(1);
 }
 

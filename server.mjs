@@ -13,7 +13,9 @@ import { BudgetError, photoUri } from "./lib/places.mjs";
 const HOST = process.env.HOST ?? "127.0.0.1";
 const PORT = Number(process.env.PORT ?? 8787);
 const PUBLIC_DIR = join(ROOT, "public");
-const TRACKED_EVENTS = new Set(["maps_click", "website_click", "card_click", "unsupported_search"]);
+const TRACKED_EVENTS = new Set([
+  "maps_click", "website_click", "card_click", "unsupported_search", "locate_result",
+]);
 
 const CONTENT_TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -68,7 +70,7 @@ ${admin ? '<meta name="robots" content="noindex">' : ""}
 <link rel="manifest" href="${base}manifest.webmanifest">
 <link rel="apple-touch-icon" href="${base}icon-180.png">
 <link rel="icon" type="image/svg+xml" href="${base}icon.svg">
-<link rel="stylesheet" href="${base}assets/site.css?v=10">
+<link rel="stylesheet" href="${base}assets/site.css?v=16">
 <title>${esc(title)}</title>
 </head>
 <body data-base="${base}"${admin ? ' class="admin"' : ""}>
@@ -81,7 +83,7 @@ ${body}
 <footer class="site-footer">
   <p>Each list is short on purpose. Open a place in Google Maps for hours, photos and directions.</p>
 </footer>
-<script type="module" src="${base}assets/site.js?v=10"></script>
+<script type="module" src="${base}assets/site.js?v=12"></script>
 </body>
 </html>`;
 }
@@ -121,7 +123,8 @@ const REGIONS = [
   ["Texas & the Southwest", ["TX", "NM", "AZ"]],
   ["Rocky Mountains", ["CO", "UT", "WY", "MT", "ID", "NV"]],
   ["California", ["CA"]],
-  ["Pacific Northwest", ["OR", "WA", "AK", "HI"]],
+  ["Pacific Northwest", ["OR", "WA", "AK"]],
+  ["Hawaii", ["HI"]],
 ];
 
 function regionOf(state) {
@@ -158,12 +161,12 @@ function homePage(base) {
     .join("");
   return layout({
     base,
-    title: "Roamtable — the restaurants worth knowing",
+    title: "Roamtable — the restaurants worth trying",
     description: "Ten carefully selected restaurants in destinations you may not know well.",
     body: `
 <section class="hero">
-  <h1>Find the restaurants worth knowing.</h1>
-  <p>Ten carefully selected restaurants in destinations you may not know well.</p>
+  <h1>Find the restaurants worth trying</h1>
+  <p>Ten carefully selected restaurants in destinations you may not know well</p>
 </section>
 <section class="map-section" aria-label="Destination map">
   <div class="map">
@@ -176,7 +179,7 @@ function homePage(base) {
     </svg>
   </div>
   <div id="mapPanel" class="map-panel" aria-live="polite">
-    <p class="map-hint">Tap a dot to open its restaurant list.</p>
+    <p class="map-hint">Tap a dot to open its restaurant list</p>
   </div>
   <script type="application/json" id="mapData">${data}</script>
 </section>
@@ -202,7 +205,7 @@ function restaurantCard(restaurant, base) {
       ${location ? `<p class="location">${esc(location)}</p>` : ""}
       <div class="actions">
         <a class="button primary" data-track="maps_click" href="${esc(restaurant.google_maps_url)}" target="_blank" rel="noopener">View on Google Maps</a>
-        ${restaurant.official_website_url ? `<a class="button" data-track="website_click" href="${esc(restaurant.official_website_url)}" target="_blank" rel="noopener">Official Site</a>` : ""}
+        ${restaurant.official_website_url ? `<a class="button" data-track="website_click" href="${esc(restaurant.official_website_url)}" target="_blank" rel="noopener">Official site</a>` : ""}
       </div>
     </div>
   </li>`;
@@ -218,17 +221,18 @@ function cityPage(slug, base) {
     ? new Date(city.last_refreshed_at).toLocaleDateString("en-US", { month: "long", year: "numeric" })
     : null;
   const heading = restaurants.length
-    ? `${restaurants.length} Restaurants Worth Knowing in ${city.name}`
-    : `Restaurants Worth Knowing in ${city.name}`;
+    ? `${restaurants.length} restaurants worth trying in ${city.name}`
+    : `Restaurants worth trying in ${city.name}`;
   return layout({
     base,
     title: `${heading} — Roamtable`,
-    description: `A short list of restaurants worth knowing in ${city.name}, ${city.state}.`,
+    description: `A short list of restaurants worth trying in ${city.name}, ${city.state}.`,
     body: `
 <section class="city-header" data-city="${esc(city.slug)}">
   <a class="back" href="${base}">← All destinations</a>
+  <p class="city-place">${esc(city.name)}, ${esc(city.state)}</p>
   <h1>${esc(heading)}</h1>
-  <p>A short list for travelers who don’t want to compare hundreds of reviews.</p>
+  <p>A short list for travelers who don’t want to compare hundreds of reviews</p>
 </section>
 ${
   restaurants.length

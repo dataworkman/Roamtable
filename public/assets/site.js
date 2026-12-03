@@ -1,4 +1,4 @@
-import { onMainlandMap, projectPoint } from "./map-projection.js?v=7";
+import { onMap, projectPoint } from "./map-projection.js?v=8";
 
 const city = document.querySelector("[data-city]")?.dataset.city ?? null;
 // Relative path back to the site root, set by the server for the current page.
@@ -112,12 +112,33 @@ if (mapSvg) {
     zoomTo([me, nearest[0].city]);
   }
 
-  function showMessage(text) {
-    panel.replaceChildren(el("p", { class: "map-hint" }, text));
+  function showMessage(...lines) {
+    panel.replaceChildren(...lines.map((line) => el("p", { class: "map-hint" }, line)));
+    panel.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+
+  // Apple devices keep a separate system switch for websites' location.
+  const appleDevice = /iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent);
+  const LOCATE_HELP = appleDevice
+    ? "On an iPad or iPhone: Settings → Privacy & Security → Location Services must be on, and Safari Websites set to “While Using the App”. Then reload this page and tap the button again."
+    : "Allow location for this site from the icon next to the address bar, then try again.";
+
+  // Records only the outcome (never the position) so failures on real
+  // devices can be diagnosed.
+  const reportLocate = (outcome) => track("locate_result", { value: outcome });
+
+  function locateFailed(label, ...lines) {
+    locate.disabled = false;
+    locate.textContent = label;
+    showMessage(...lines);
   }
 
   locate.addEventListener("click", () => {
-    if (!navigator.geolocation) return showMessage("This browser can’t share its location.");
+    reportLocate("tap");
+    if (!navigator.geolocation || !window.isSecureContext) {
+      reportLocate("unsupported");
+      return locateFailed("Location unavailable", "This browser can’t share its location on this page.");
+    }
     locate.disabled = true;
     locate.textContent = "Locating…";
     navigator.geolocation.getCurrentPosition(
@@ -125,22 +146,27 @@ if (mapSvg) {
         locate.disabled = false;
         locate.textContent = "Update my location";
         const position = { lat: coords.latitude, lng: coords.longitude };
-        if (!onMainlandMap(position.lat, position.lng)) {
+        if (!onMap(position.lat, position.lng)) {
+          reportLocate("outside");
           me = null;
           draw();
-          return showMessage("You seem to be outside the mainland US, so we can’t place you on this map.");
+          return showMessage("You seem to be outside the mainland US and Hawaii, so we can’t place you on this map.");
         }
+        reportLocate("ok");
         me = projectPoint(position.lat, position.lng);
         showNearest(position);
       },
       (error) => {
-        locate.disabled = false;
-        locate.textContent = "Show my location";
-        showMessage(
-          error.code === error.PERMISSION_DENIED
-            ? "Location access is turned off for this site. You can allow it in your browser settings."
-            : "We couldn’t find your location. Please try again.",
-        );
+        if (error.code === error.PERMISSION_DENIED) {
+          reportLocate("denied");
+          locateFailed("Location blocked", "Location access is turned off for this site.", LOCATE_HELP);
+        } else if (error.code === error.TIMEOUT) {
+          reportLocate("timeout");
+          locateFailed("Try again", "Finding your location took too long.", LOCATE_HELP);
+        } else {
+          reportLocate("unavailable");
+          locateFailed("Try again", "Your device couldn’t determine its location.", LOCATE_HELP);
+        }
       },
       { timeout: 15000, maximumAge: 600000 },
     );

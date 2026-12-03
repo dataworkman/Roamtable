@@ -5,7 +5,9 @@
   --card: #ffffff;
   --header-bg: #2d1206;
   --text: #2c1503;
+  --text-2: #5c4434;
   --muted: #7d6353;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --border: #ecdfd6;
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color: var(--text);
@@ -44,15 +46,14 @@ a {
   margin: 0 auto;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   color: #fff;
-  font-weight: 800;
-  letter-spacing: -0.01em;
+  font-weight: 600;
   text-decoration: none;
 }
 
 .brand img {
-  border-radius: 7px;
+  border-radius: 6px;
 }
 
 main {
@@ -67,7 +68,7 @@ main {
   border-top: 1px solid var(--border);
   padding: 20px 16px calc(20px + env(safe-area-inset-bottom));
   text-align: center;
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   color: var(--muted);
 }
 
@@ -79,25 +80,25 @@ main {
 
 .hero h1,
 .city-header h1 {
-  font-size: clamp(1.7rem, 6vw, 2.3rem);
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  font-size: clamp(1.75rem, 6vw, 2.375rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
   line-height: 1.15;
   text-wrap: balance;
 }
 
 .hero p,
 .city-header p {
-  margin-top: 10px;
-  color: var(--muted);
-  font-size: 1.02rem;
+  margin-top: 12px;
+  color: var(--text-2);
+  font-size: 1rem;
 }
 
 .search {
   width: 100%;
   margin-top: 24px;
-  padding: 13px 16px;
-  border: 1.5px solid var(--border);
+  padding: 12px 16px;
+  border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--card);
   color: var(--text);
@@ -108,8 +109,9 @@ main {
   appearance: none;
 }
 
-.search:focus {
+.search:focus-visible {
   border-color: var(--primary);
+  outline: 2px solid var(--primary-soft);
 }
 
 .map {
@@ -129,20 +131,20 @@ main {
 
 .map-reset {
   position: absolute;
-  top: 10px;
-  left: 10px;
+  top: 12px;
+  left: 12px;
   z-index: 1;
-  padding: 6px 12px;
-  font-size: 0.8rem;
+  padding: 8px 12px;
+  font-size: 0.8125rem;
 }
 
 .map-locate {
   position: absolute;
-  top: 10px;
-  right: 10px;
+  top: 12px;
+  right: 12px;
   z-index: 1;
-  padding: 6px 12px;
-  font-size: 0.8rem;
+  padding: 8px 12px;
+  font-size: 0.8125rem;
 }
 
 .map-tip {
@@ -150,12 +152,12 @@ main {
   z-index: 2;
   transform: translate(-50%, -100%);
   max-width: 240px;
-  padding: 5px 10px;
-  border-radius: 8px;
+  padding: 4px 8px;
+  border-radius: 6px;
   background: var(--header-bg);
   color: #fff;
-  font-size: 0.8rem;
-  font-weight: 700;
+  font-size: 0.8125rem;
+  font-weight: 500;
   line-height: 1.3;
   text-align: center;
   pointer-events: none;
@@ -183,7 +185,7 @@ main {
 .pin circle {
   fill: var(--primary);
   stroke: #fff;
-  transition: fill 0.15s;
+  transition: fill 150ms var(--ease);
 }
 
 .pin.soon circle {
@@ -198,7 +200,8 @@ main {
 
 .pin text {
   fill: #fff;
-  font-weight: 800;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
   text-anchor: middle;
   dominant-baseline: central;
   pointer-events: none;
@@ -206,7 +209,7 @@ main {
 
 .map-panel {
   margin-top: 12px;
-  padding: 16px 18px;
+  padding: 16px 20px;
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 16px;
@@ -214,7 +217,7 @@ main {
 
 .map-hint {
   color: var(--muted);
-  font-size: 0.92rem;
+  font-size: 0.875rem;
 }
 
 .panel-head {
@@ -222,13 +225,12 @@ main {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
 .panel-head h2 {
-  font-size: 1.15rem;
-  font-weight: 800;
-  letter-spacing: -0.01em;
+  font-size: 1.125rem;
+  font-weight: 600;
 }
 
 .group-list {
@@ -238,36 +240,37 @@ main {
 }
 
 .section-title {
-  margin-top: 36px;
-  font-size: 1.15rem;
-  font-weight: 800;
+  margin-top: 40px;
+  font-size: 1.125rem;
+  font-weight: 600;
 }
 
 .destinations .search {
-  margin: 12px 0 14px;
+  margin: 12px 0 16px;
 }
 
 .region + .region {
-  margin-top: 22px;
+  margin-top: 24px;
 }
 
 .region-title {
-  margin-bottom: 10px;
-  font-size: 0.95rem;
-  font-weight: 800;
+  margin-bottom: 8px;
+  font-size: 0.9375rem;
+  font-weight: 600;
 }
 
 .region-count {
   margin-left: 4px;
   color: var(--muted);
-  font-weight: 600;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
 }
 
 .destination-grid {
   list-style: none;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 10px;
+  gap: 8px;
 }
 
 .destination a {
@@ -275,12 +278,12 @@ main {
   flex-direction: column;
   gap: 2px;
   height: 100%;
-  padding: 14px 16px;
+  padding: 12px 16px;
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 12px;
   text-decoration: none;
-  transition: border-color 0.15s;
+  transition: border-color 150ms var(--ease);
 }
 
 .destination a:hover {
@@ -289,16 +292,16 @@ main {
 
 .destination-name {
   color: var(--text);
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .destination-meta {
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
 }
 
 .notice {
-  padding: 28px 16px;
+  padding: 32px 16px;
   text-align: center;
   color: var(--muted);
 }
@@ -306,13 +309,21 @@ main {
 /* Destination page */
 
 .city-header {
-  padding: 28px 0 24px;
+  padding: 32px 0 24px;
+}
+
+.city-header .city-place {
+  margin: 0 0 8px;
+  color: var(--text);
+  font-size: 1.125rem;
+  font-weight: 600;
 }
 
 .back {
-  display: inline-block;
-  margin-bottom: 14px;
-  font-size: 0.85rem;
+  display: block;
+  width: fit-content;
+  margin-bottom: 16px;
+  font-size: 0.875rem;
   text-decoration: none;
 }
 
@@ -320,7 +331,7 @@ main {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
 
 .restaurant {
@@ -339,38 +350,43 @@ main {
 }
 
 .restaurant-body {
-  padding: 18px;
+  padding: 20px;
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
 .restaurant h2 {
-  font-size: 1.15rem;
-  font-weight: 800;
-  letter-spacing: -0.01em;
+  font-size: 1.125rem;
+  font-weight: 600;
   line-height: 1.3;
 }
 
+/* Signature: the rank reads like a numbered menu line, one fixed-width column. */
 .rank {
-  color: var(--primary);
+  display: inline-block;
+  min-width: 2.25ch;
   margin-right: 4px;
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
 }
 
 .description {
-  font-size: 0.95rem;
+  font-size: 0.9375rem;
 }
 
 .try {
-  font-size: 0.9rem;
+  font-size: 0.875rem;
+  color: var(--text-2);
 }
 
 .try span {
-  font-weight: 700;
+  color: var(--text);
+  font-weight: 600;
 }
 
 .location {
-  font-size: 0.84rem;
+  font-size: 0.8125rem;
   color: var(--muted);
 }
 
@@ -378,21 +394,30 @@ main {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 6px;
+  margin-top: 4px;
 }
 
 .button {
   display: inline-block;
-  padding: 9px 16px;
-  border: 1.5px solid var(--border);
-  border-radius: 999px;
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
   background: var(--card);
   color: var(--text);
   font: inherit;
-  font-size: 0.85rem;
-  font-weight: 700;
+  font-size: 0.875rem;
+  font-weight: 500;
   text-decoration: none;
   cursor: pointer;
+  transition: background-color 150ms var(--ease), border-color 150ms var(--ease), transform 120ms var(--ease);
+}
+
+.button:hover {
+  border-color: var(--muted);
+}
+
+.button:active {
+  transform: scale(0.98);
 }
 
 .button.primary {
@@ -401,10 +426,25 @@ main {
   color: #fff;
 }
 
+.button.primary:hover {
+  background: #b13d18;
+  border-color: #b13d18;
+}
+
+a:focus-visible,
+.button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.pin:focus-visible circle {
+  stroke: var(--primary);
+}
+
 .verified {
-  margin-top: 20px;
+  margin-top: 24px;
   text-align: center;
-  font-size: 0.78rem;
+  font-size: 0.75rem;
   color: var(--muted);
 }
 
@@ -434,7 +474,7 @@ main {
 
 .admin th,
 .admin td {
-  padding: 7px 10px;
+  padding: 8px 12px;
   border: 1px solid var(--border);
   text-align: left;
 }
@@ -443,7 +483,7 @@ main {
   display: grid;
   gap: 8px;
   margin-top: 12px;
-  padding: 14px;
+  padding: 16px;
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 12px;
@@ -469,15 +509,15 @@ main {
 
 .candidate label {
   display: grid;
-  gap: 3px;
-  font-size: 0.78rem;
+  gap: 4px;
+  font-size: 0.75rem;
   color: var(--muted);
 }
 
 .candidate label.check {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 .candidate input:not([type="checkbox"]),
@@ -493,4 +533,83 @@ main {
 
 .candidate button {
   justify-self: start;
+}
+
+/* Wide screens: use the extra width instead of a narrow centered column. */
+
+@media (min-width: 960px) {
+  main {
+    max-width: 1180px;
+  }
+
+  /* main's width includes its 32px side padding; keep the logo in line. */
+  .brand {
+    max-width: 1116px;
+  }
+
+  main {
+    padding: 0 32px 64px;
+  }
+
+  .site-header {
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+
+  .hero p,
+  .city-header p:not(.city-place) {
+    max-width: 640px;
+  }
+
+  /* Map and its panel sit side by side so the map stays within one screen. */
+  .map-section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 16px;
+    align-items: start;
+  }
+
+  .map-panel {
+    margin-top: 0;
+    position: sticky;
+    top: 16px;
+  }
+
+  .destination-grid {
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  }
+
+  .restaurant-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .restaurant {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .restaurant-body {
+    flex: 1;
+  }
+
+  .actions {
+    margin-top: auto;
+    padding-top: 8px;
+  }
+}
+
+@media (min-width: 1440px) {
+  main {
+    max-width: 1360px;
+  }
+
+  .brand {
+    max-width: 1296px;
+  }
+
+  .restaurant-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }

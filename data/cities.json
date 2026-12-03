@@ -139,5 +139,109 @@
   { "name": "Mackinac Island", "state": "MI", "centers": [{ "lat": 45.8492, "lng": -84.6189, "radius": 3000 }] },
   { "name": "Saugatuck", "state": "MI", "centers": [{ "lat": 42.6556, "lng": -86.2034, "radius": 3000 }] },
   { "name": "Duluth", "state": "MN", "centers": [{ "lat": 46.7867, "lng": -92.1005, "radius": 5000 }] },
-  { "name": "Stillwater", "state": "MN", "centers": [{ "lat": 45.0564, "lng": -92.806, "radius": 3000 }] }
+  { "name": "Stillwater", "state": "MN", "centers": [{ "lat": 45.0564, "lng": -92.806, "radius": 3000 }] },
+  { "name": "Bar Harbor", "state": "ME", "centers": [{ "lat": 44.3876, "lng": -68.2039, "radius": 3000 }] },
+  { "name": "Kennebunkport", "state": "ME", "centers": [{ "lat": 43.3618, "lng": -70.4767, "radius": 3000 }] },
+  {
+    "name": "Cape Cod",
+    "state": "MA",
+    "centers": [
+      { "lat": 42.0526, "lng": -70.1867, "radius": 2500 },
+      { "lat": 41.6821, "lng": -69.9597, "radius": 3000 }
+    ]
+  },
+  { "name": "Nantucket", "state": "MA", "centers": [{ "lat": 41.2835, "lng": -70.0995, "radius": 3000 }] },
+  {
+    "name": "Martha's Vineyard",
+    "state": "MA",
+    "centers": [
+      { "lat": 41.4543, "lng": -70.5619, "radius": 2500 },
+      { "lat": 41.389, "lng": -70.5134, "radius": 2500 }
+    ]
+  },
+  { "name": "Stowe", "state": "VT", "centers": [{ "lat": 44.4654, "lng": -72.6874, "radius": 4000 }] },
+  { "name": "Burlington", "state": "VT", "centers": [{ "lat": 44.4759, "lng": -73.2121, "radius": 4000 }] },
+  { "name": "Lake Placid", "state": "NY", "centers": [{ "lat": 44.2795, "lng": -73.9799, "radius": 3000 }] },
+  { "name": "Niagara Falls", "state": "NY", "centers": [{ "lat": 43.0962, "lng": -79.0377, "radius": 4000 }] },
+  { "name": "Cape May", "state": "NJ", "centers": [{ "lat": 38.9351, "lng": -74.906, "radius": 3000 }] },
+  { "name": "Annapolis", "state": "MD", "centers": [{ "lat": 38.9784, "lng": -76.4922, "radius": 3500 }] },
+  { "name": "Williamsburg", "state": "VA", "centers": [{ "lat": 37.2707, "lng": -76.7075, "radius": 4000 }] },
+  { "name": "Lancaster", "state": "PA", "centers": [{ "lat": 40.0379, "lng": -76.3055, "radius": 4000 }] },
+  { "name": "Gettysburg", "state": "PA", "centers": [{ "lat": 39.8309, "lng": -77.2311, "radius": 3000 }] },
+  { "name": "Outer Banks", "state": "NC", "centers": [{ "lat": 36.0307, "lng": -75.676, "radius": 7000 }] },
+  { "name": "Gulf Shores", "state": "AL", "centers": [{ "lat": 30.246, "lng": -87.7008, "radius": 6000 }] },
+  { "name": "South Lake Tahoe", "state": "CA", "centers": [{ "lat": 38.9399, "lng": -119.9772, "radius": 5000 }] },
+  { "name": "Sonoma", "state": "CA", "centers": [{ "lat": 38.2919, "lng": -122.458, "radius": 3000 }] },
+  { "name": "Laguna Beach", "state": "CA", "centers": [{ "lat": 33.5427, "lng": -117.7854, "radius": 4000 }] },
+  { "name": "Scottsdale", "state": "AZ", "centers": [{ "lat": 33.4942, "lng": -111.9261, "radius": 5000 }] },
+  { "name": "Tucson", "state": "AZ", "centers": [{ "lat": 32.2226, "lng": -110.9747, "radius": 6000 }] },
+  { "name": "Aspen", "state": "CO", "centers": [{ "lat": 39.1911, "lng": -106.8175, "radius": 2500 }] },
+  { "name": "Vail", "state": "CO", "centers": [{ "lat": 39.6403, "lng": -106.3742, "radius": 3500 }] },
+  { "name": "Breckenridge", "state": "CO", "centers": [{ "lat": 39.4817, "lng": -106.0384, "radius": 3000 }] },
+  {
+    "name": "New Orleans",
+    "state": "LA",
+    "centers": [
+      { "lat": 29.9584, "lng": -90.0644, "radius": 3500 },
+      { "lat": 29.935, "lng": -90.10, "radius": 4000 }
+    ]
+  },
+  { "name": "Nashville", "state": "TN", "centers": [{ "lat": 36.158, "lng": -86.7816, "radius": 6000 }] },
+  { "name": "San Antonio", "state": "TX", "centers": [{ "lat": 29.4246, "lng": -98.4895, "radius": 6000 }] },
+  { "name": "Austin", "state": "TX", "centers": [{ "lat": 30.27, "lng": -97.745, "radius": 6500 }] },
+  { "name": "Memphis", "state": "TN", "centers": [{ "lat": 35.13, "lng": -90.02, "radius": 6000 }] },
+  {
+    "name": "Dallas",
+    "state": "TX",
+    "centers": [
+      { "lat": 32.81, "lng": -96.80, "radius": 7000 },
+      { "lat": 32.7487, "lng": -96.8288, "radius": 2000 }
+    ]
+  },
+  {
+    "name": "Houston",
+    "state": "TX",
+    "centers": [
+      { "lat": 29.744, "lng": -95.40, "radius": 5000 },
+      { "lat": 29.80, "lng": -95.40, "radius": 5000 }
+    ]
+  },
+  {
+    "name": "Honolulu",
+    "state": "HI",
+    "centers": [
+      { "lat": 21.2793, "lng": -157.8292, "radius": 3500 },
+      { "lat": 21.304, "lng": -157.858, "radius": 4500 }
+    ]
+  },
+  {
+    "name": "Maui",
+    "state": "HI",
+    "centers": [
+      { "lat": 20.73, "lng": -156.445, "radius": 6000 },
+      { "lat": 20.93, "lng": -156.68, "radius": 5000 }
+    ]
+  },
+  { "name": "Kona", "state": "HI", "centers": [{ "lat": 19.64, "lng": -155.9969, "radius": 5000 }] },
+  {
+    "name": "Kauai",
+    "state": "HI",
+    "centers": [
+      { "lat": 22.0752, "lng": -159.319, "radius": 5000 },
+      { "lat": 21.879, "lng": -159.463, "radius": 4000 }
+    ]
+  },
+  {
+    "name": "Orlando",
+    "state": "FL",
+    "centers": [
+      { "lat": 28.548, "lng": -81.37, "radius": 3500 },
+      { "lat": 28.45, "lng": -81.489, "radius": 3500 },
+      { "lat": 28.553, "lng": -81.362, "radius": 2000 },
+      { "lat": 28.455, "lng": -81.47, "radius": 2000 },
+      { "lat": 28.37, "lng": -81.55, "radius": 5500 },
+      { "lat": 28.598, "lng": -81.41, "radius": 2500 },
+      { "lat": 28.448, "lng": -81.395, "radius": 2500 }
+    ]
+  }
 ]
