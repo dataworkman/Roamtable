@@ -18,13 +18,11 @@
     "monthly_budget_usd": 0,
     "free_calls_per_month": {
       "nearby_search": 1000,
-      "place_photo": 1000,
       "text_search": 1000,
       "place_details": 1000
     },
     "estimated_cost_usd": {
       "nearby_search": 0.035,
-      "place_photo": 0.007,
       "text_search": 0.035,
       "place_details": 0.025
     }

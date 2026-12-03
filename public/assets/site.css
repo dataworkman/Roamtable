@@ -341,14 +341,6 @@ main {
   overflow: hidden;
 }
 
-.restaurant-photo {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-  background: var(--primary-soft);
-}
-
 .restaurant-body {
   padding: 20px;
   display: flex;

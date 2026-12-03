@@ -135,14 +135,14 @@ function storeCity(city, candidates) {
   const upsert = db.prepare(`
     INSERT INTO restaurants (
       city_id, name, slug, place_id, internal_score, cuisine, category, neighborhood,
-      photo_reference, google_maps_url, official_website_url, last_verified_at,
+      google_maps_url, official_website_url, last_verified_at,
       active, is_chain, flags_json
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
     ON CONFLICT (city_id, place_id) DO UPDATE SET
       name = excluded.name, slug = excluded.slug, internal_score = excluded.internal_score,
       cuisine = excluded.cuisine, category = excluded.category,
       neighborhood = COALESCE(restaurants.neighborhood, excluded.neighborhood),
-      photo_reference = excluded.photo_reference, google_maps_url = excluded.google_maps_url,
+      google_maps_url = excluded.google_maps_url,
       official_website_url = COALESCE(restaurants.official_website_url, excluded.official_website_url),
       last_verified_at = excluded.last_verified_at, active = 1,
       is_chain = excluded.is_chain, flags_json = excluded.flags_json
@@ -164,7 +164,7 @@ function storeCity(city, candidates) {
       const { id } = upsert.get(
         city.id, name, slugify(name), place.id, candidate.score,
         place.primaryTypeDisplayName?.text ?? null, place.primaryType ?? null,
-        neighborhoodOf(place), place.photos?.[0]?.name ?? null, mapsUrl,
+        neighborhoodOf(place), mapsUrl,
         place.websiteUri ?? null, verifiedAt, candidate.chain ? 1 : 0,
         JSON.stringify(candidate.flags),
       );
