@@ -132,14 +132,32 @@
     "state": "KY",
     "population": 329751,
     "population_note": "Vintage 2025 Lexington-Fayette urban county.",
-    "centers": [{ "lat": 38.0464, "lng": -84.497, "radius": 5000 }]
+    "centers": [{ "lat": 38.0464, "lng": -84.497, "radius": 5000 }],
+    "neighborhood_centers": {
+      "source": "auto",
+      "generated_at": "2026-12-06T08:01:11.167Z",
+      "centers": [
+        { "lat": 38.068619, "lng": -84.517564, "radius": 3500 },
+        { "lat": 38.048898, "lng": -84.479796, "radius": 3500 },
+        { "lat": 38.028176, "lng": -84.529036, "radius": 3500 }
+      ]
+    }
   },
   {
     "name": "Louisville",
     "state": "KY",
     "population": 641962,
     "population_note": "Vintage 2025 Louisville/Jefferson County metro government (balance). Consolidated government total is 795,222.",
-    "centers": [{ "lat": 38.2527, "lng": -85.7585, "radius": 6000 }]
+    "centers": [{ "lat": 38.2527, "lng": -85.7585, "radius": 6000 }],
+    "neighborhood_centers": {
+      "source": "auto",
+      "generated_at": "2026-12-04T08:01:28.575Z",
+      "centers": [
+        { "lat": 38.244383, "lng": -85.716975, "radius": 3500 },
+        { "lat": 38.253529, "lng": -85.770823, "radius": 3500 },
+        { "lat": 38.222259, "lng": -85.749526, "radius": 3500 }
+      ]
+    }
   },
   {
     "name": "Bardstown",
@@ -313,7 +331,15 @@
     "name": "St. Petersburg",
     "state": "FL",
     "population": 264033,
-    "centers": [{ "lat": 27.7731, "lng": -82.64, "radius": 6000 }]
+    "centers": [{ "lat": 27.7731, "lng": -82.64, "radius": 6000 }],
+    "neighborhood_centers": {
+      "source": "auto",
+      "generated_at": "2026-12-03T18:07:50.835Z",
+      "centers": [
+        { "lat": 27.758968, "lng": -82.657554, "radius": 3500 },
+        { "lat": 27.797859, "lng": -82.642876, "radius": 3500 }
+      ]
+    }
   },
   {
     "name": "Clearwater Beach",
@@ -879,7 +905,16 @@
     "name": "Tucson",
     "state": "AZ",
     "population": 548371,
-    "centers": [{ "lat": 32.2226, "lng": -110.9747, "radius": 6000 }]
+    "centers": [{ "lat": 32.2226, "lng": -110.9747, "radius": 6000 }],
+    "neighborhood_centers": {
+      "source": "auto",
+      "generated_at": "2026-12-05T08:01:09.003Z",
+      "centers": [
+        { "lat": 32.193894, "lng": -110.962306, "radius": 3500 },
+        { "lat": 32.236095, "lng": -110.983917, "radius": 3500 },
+        { "lat": 32.242411, "lng": -110.942202, "radius": 3500 }
+      ]
+    }
   },
   {
     "name": "Aspen",
@@ -906,32 +941,82 @@
     "centers": [
       { "lat": 29.9584, "lng": -90.0644, "radius": 3500 },
       { "lat": 29.935, "lng": -90.1, "radius": 4000 }
-    ]
+    ],
+    "neighborhood_centers": {
+      "source": "auto",
+      "generated_at": "2026-12-05T08:01:32.859Z",
+      "centers": [
+        { "lat": 29.948436, "lng": -90.072707, "radius": 3500 },
+        { "lat": 29.966406, "lng": -90.056004, "radius": 3500 },
+        { "lat": 29.934486, "lng": -90.112266, "radius": 3500 }
+      ]
+    }
   },
   {
     "name": "Nashville",
     "state": "TN",
     "population": 721074,
     "population_note": "Vintage 2025 Nashville-Davidson metropolitan government (balance). Consolidated government total is 745,904.",
-    "centers": [{ "lat": 36.158, "lng": -86.7816, "radius": 6000 }]
+    "centers": [{ "lat": 36.158, "lng": -86.7816, "radius": 6000 }],
+    "neighborhood_centers": {
+      "source": "auto",
+      "generated_at": "2026-12-04T08:01:08.709Z",
+      "centers": [
+        { "lat": 36.129455, "lng": -86.763947, "radius": 3500 },
+        { "lat": 36.17479, "lng": -86.769022, "radius": 3500 },
+        { "lat": 36.151721, "lng": -86.801244, "radius": 3500 }
+      ]
+    }
   },
   {
     "name": "San Antonio",
     "state": "TX",
     "population": 1548422,
-    "centers": [{ "lat": 29.4246, "lng": -98.4895, "radius": 6000 }]
+    "centers": [{ "lat": 29.4246, "lng": -98.4895, "radius": 6000 }],
+    "neighborhood_centers": {
+      "source": "auto",
+      "generated_at": "2026-12-03T18:06:15.107Z",
+      "centers": [
+        { "lat": 29.448315, "lng": -98.47305, "radius": 3500 },
+        { "lat": 29.405892, "lng": -98.498482, "radius": 3500 },
+        { "lat": 29.390803, "lng": -98.470529, "radius": 3500 },
+        { "lat": 29.424484, "lng": -98.484453, "radius": 3500 },
+        { "lat": 29.426794, "lng": -98.528142, "radius": 3500 },
+        { "lat": 29.453627, "lng": -98.503469, "radius": 3500 }
+      ]
+    }
   },
   {
     "name": "Austin",
     "state": "TX",
     "population": 1002632,
-    "centers": [{ "lat": 30.27, "lng": -97.745, "radius": 6500 }]
+    "centers": [{ "lat": 30.27, "lng": -97.745, "radius": 6500 }],
+    "neighborhood_centers": {
+      "source": "auto",
+      "generated_at": "2026-12-04T08:00:55.464Z",
+      "centers": [
+        { "lat": 30.268016, "lng": -97.744595, "radius": 3500 },
+        { "lat": 30.260364, "lng": -97.79057, "radius": 3500 },
+        { "lat": 30.266165, "lng": -97.714468, "radius": 3500 },
+        { "lat": 30.306807, "lng": -97.730146, "radius": 3500 },
+        { "lat": 30.239223, "lng": -97.750441, "radius": 3500 }
+      ]
+    }
   },
   {
     "name": "Memphis",
     "state": "TN",
     "population": 609647,
-    "centers": [{ "lat": 35.13, "lng": -90.02, "radius": 6000 }]
+    "centers": [{ "lat": 35.13, "lng": -90.02, "radius": 6000 }],
+    "neighborhood_centers": {
+      "source": "auto",
+      "generated_at": "2026-12-05T08:00:55.892Z",
+      "centers": [
+        { "lat": 35.143514, "lng": -90.049905, "radius": 3500 },
+        { "lat": 35.133413, "lng": -89.992707, "radius": 3500 },
+        { "lat": 35.100708, "lng": -90.039342, "radius": 3500 }
+      ]
+    }
   },
   {
     "name": "Dallas",
@@ -940,7 +1025,19 @@
     "centers": [
       { "lat": 32.81, "lng": -96.8, "radius": 7000 },
       { "lat": 32.7487, "lng": -96.8288, "radius": 2000 }
-    ]
+    ],
+    "neighborhood_centers": {
+      "source": "auto",
+      "generated_at": "2026-12-03T18:06:28.496Z",
+      "centers": [
+        { "lat": 32.804707, "lng": -96.809693, "radius": 3500 },
+        { "lat": 32.785044, "lng": -96.792261, "radius": 3500 },
+        { "lat": 32.746907, "lng": -96.827144, "radius": 3500 },
+        { "lat": 32.83599, "lng": -96.774912, "radius": 3500 },
+        { "lat": 32.77169, "lng": -96.833244, "radius": 3500 },
+        { "lat": 32.830786, "lng": -96.837978, "radius": 3500 }
+      ]
+    }
   },
   {
     "name": "Houston",
@@ -949,7 +1046,19 @@
     "centers": [
       { "lat": 29.744, "lng": -95.4, "radius": 5000 },
       { "lat": 29.8, "lng": -95.4, "radius": 5000 }
-    ]
+    ],
+    "neighborhood_centers": {
+      "source": "auto",
+      "generated_at": "2026-12-03T18:06:05.152Z",
+      "centers": [
+        { "lat": 29.736021, "lng": -95.385987, "radius": 3500 },
+        { "lat": 29.770526, "lng": -95.406484, "radius": 3500 },
+        { "lat": 29.728243, "lng": -95.422425, "radius": 3500 },
+        { "lat": 29.811426, "lng": -95.419125, "radius": 3500 },
+        { "lat": 29.758252, "lng": -95.367032, "radius": 3500 },
+        { "lat": 29.804577, "lng": -95.377551, "radius": 3500 }
+      ]
+    }
   },
   {
     "name": "Honolulu",
@@ -959,7 +1068,16 @@
     "centers": [
       { "lat": 21.2793, "lng": -157.8292, "radius": 3500 },
       { "lat": 21.304, "lng": -157.858, "radius": 4500 }
-    ]
+    ],
+    "neighborhood_centers": {
+      "source": "auto",
+      "generated_at": "2026-12-05T08:01:44.207Z",
+      "centers": [
+        { "lat": 21.295007, "lng": -157.845969, "radius": 3500 },
+        { "lat": 21.2807, "lng": -157.820702, "radius": 3500 },
+        { "lat": 21.320026, "lng": -157.868983, "radius": 3500 }
+      ]
+    }
   },
   {
     "name": "Maui",
@@ -1000,6 +1118,15 @@
       { "lat": 28.37, "lng": -81.55, "radius": 5500 },
       { "lat": 28.598, "lng": -81.41, "radius": 2500 },
       { "lat": 28.448, "lng": -81.395, "radius": 2500 }
-    ]
+    ],
+    "neighborhood_centers": {
+      "source": "auto",
+      "generated_at": "2026-12-06T08:01:09.336Z",
+      "centers": [
+        { "lat": 28.564157, "lng": -81.377084, "radius": 3500 },
+        { "lat": 28.45227, "lng": -81.44858, "radius": 3500 },
+        { "lat": 28.367284, "lng": -81.528785, "radius": 3500 }
+      ]
+    }
   }
 ]
