@@ -10,9 +10,13 @@ import {
   distanceMeters,
   isClearlyDifferentLocality,
   kmeans,
+  isLargeCity,
+  largeMinPopulation,
   neighborhoodCount,
   nextExpansion,
   orderByNeighborhoodCap,
+  publicListLength,
+  scaledNeighborhoodCap,
   scaledRadius,
   tierForPopulation,
 } from "../lib/coverage.mjs";
@@ -72,6 +76,11 @@ test("config.json holds the tier, neighborhood, and expansion parameters", () =>
   assert.equal(config.neighborhoods.kmeans_seed, 1);
   assert.equal(config.neighborhoods.kmeans_iterations, 50);
   assert.deepEqual(config.neighborhoods.cap_per_neighborhood, { T4: 4, T5: 3 });
+  assert.equal(config.selection.top_public, 10);
+  assert.equal(config.selection.top_public_large, 20);
+  assert.equal(config.selection.top_internal, 20);
+  assert.equal(config.selection.candidates_stored, 30);
+  assert.equal(largeMinPopulation(config.tiers), 300000);
   assert.deepEqual(config.expansion, {
     ...expansion,
     tier_cap_m: { T1: 6000, T2: 8000, T3: 10000, T4: 8000 },
@@ -150,6 +159,66 @@ test("publication keeps at most the neighborhood cap, then fills by score", () =
     uncapped.slice(0, 10).map((candidate) => candidate.id),
     [100, 99, 98, 97, 96, 95, 94, 93, 92, 91],
   );
+});
+
+test("large cities publish 20 and scale the neighborhood cap from 3 to 6", () => {
+  const minPopulation = largeMinPopulation(tiers);
+  assert.equal(minPopulation, 300000);
+  const centers = { neighborhood_centers: { centers: [{ lat: 1, lng: 1 }] } };
+  const centersJson = {
+    neighborhood_centers_json: JSON.stringify({ centers: [{ lat: 1, lng: 1 }, { lat: 2, lng: 2 }] }),
+  };
+  assert.equal(isLargeCity({ tier: "T5", population: 300000, ...centers }, { minPopulation }), true);
+  assert.equal(isLargeCity({ tier: "T5", population: 333888, ...centersJson }, { minPopulation }), true);
+  assert.equal(isLargeCity({ tier: "T5", population: 299999, ...centers }, { minPopulation }), false);
+  assert.equal(isLargeCity({ tier: "T4", population: 264033, ...centers }, { minPopulation }), false);
+  assert.equal(isLargeCity({ tier: "T5", population: 333888 }, { minPopulation }), false);
+  assert.equal(
+    isLargeCity({ tier: "T5", population: 333888, neighborhood_centers: { centers: [] } }, { minPopulation }),
+    false,
+  );
+  assert.equal(
+    isLargeCity({ tier: "T5", population: 333888, neighborhood_centers_json: "not-json" }, { minPopulation }),
+    false,
+  );
+
+  const options = {
+    topPublic: 10,
+    topPublicLarge: 20,
+    minPopulation,
+    caps: { T4: 4, T5: 3 },
+  };
+  const large = { tier: "T5", population: 1002632, ...centersJson };
+  const mid = { tier: "T4", population: 264033, neighborhood_centers: { centers: [{}, {}] } };
+  const town = { tier: "T1", population: 452 };
+  assert.equal(publicListLength(large, options), 20);
+  assert.equal(scaledNeighborhoodCap(large, options), 6);
+  assert.equal(publicListLength(mid, options), 10);
+  assert.equal(scaledNeighborhoodCap(mid, options), 4);
+  assert.equal(publicListLength(town, options), 10);
+  assert.equal(scaledNeighborhoodCap(town, options), null);
+  // The cap tracks the list length. 3 per 10 is 9 per 30, not a fixed 6.
+  assert.equal(
+    scaledNeighborhoodCap(large, { ...options, topPublicLarge: 30 }),
+    9,
+  );
+  assert.equal(publicListLength(large, { ...options, topPublicLarge: null }), 10);
+});
+
+test("a top 20 list keeps at most 6 from a neighborhood, then fills by score", () => {
+  const candidates = [
+    ...[100, 99, 98, 97, 96, 95, 94, 93, 92, 91].map((score) => ({ id: score, score, neighborhoodId: 0 })),
+    ...[90, 89, 88, 87, 86, 85, 84].map((score) => ({ id: score, score, neighborhoodId: 1 })),
+    ...[80, 79, 78, 77, 76, 75, 74].map((score) => ({ id: score, score, neighborhoodId: 2 })),
+  ];
+  const ordered = orderByNeighborhoodCap(candidates, { cap: 6, top: 20 });
+  assert.deepEqual(
+    ordered.slice(0, 20).map((candidate) => candidate.id),
+    [100, 99, 98, 97, 96, 95, 90, 89, 88, 87, 86, 85, 80, 79, 78, 77, 76, 75, 94, 93],
+  );
+  const counts = [0, 0, 0];
+  for (const candidate of ordered.slice(0, 18)) counts[candidate.neighborhoodId] += 1;
+  assert.deepEqual(counts, [6, 6, 6]);
 });
 
 test("expansion stops for enough places, a dry step, the step limit, the radius cap, budget, and T5", () => {
@@ -263,11 +332,33 @@ test("cities.json round-trips neighborhood centers and island flags", () => {
 test("seeded tiers and rerank honor the cap, then a pin", async () => {
   const dir = mkdtempSync(join(tmpdir(), "roam-coverage-"));
   process.env.DB_PATH = join(dir, "test.sqlite");
-  const { db, rerankCity, seedCities } = await import("../lib/db.mjs");
+  const { cityPublication, db, rerankCity, seedCities } = await import("../lib/db.mjs");
   seedCities();
   const orlando = db.prepare("SELECT * FROM cities WHERE slug = ?").get("orlando-fl");
   assert.equal(orlando.tier, "T5");
   assert.equal(orlando.population, 333888);
+  assert.deepEqual(cityPublication(orlando), { large: true, top: 20, cap: 6 });
+  const largeSlugs = db
+    .prepare("SELECT * FROM cities")
+    .all()
+    .filter((city) => cityPublication(city).large)
+    .map((city) => city.slug)
+    .sort();
+  assert.deepEqual(largeSlugs, [
+    "austin-tx",
+    "dallas-tx",
+    "honolulu-hi",
+    "houston-tx",
+    "lexington-ky",
+    "louisville-ky",
+    "memphis-tn",
+    "nashville-tn",
+    "new-orleans-la",
+    "orlando-fl",
+    "san-antonio-tx",
+    "tucson-az",
+  ]);
+  assert.equal(cityPublication(db.prepare("SELECT * FROM cities WHERE slug = ?").get("scottsdale-az")).large, false);
   const jekyll = db.prepare("SELECT * FROM cities WHERE slug = ?").get("jekyll-island-ga");
   assert.equal(jekyll.tier, "T1");
   assert.equal(jekyll.island, 1);
@@ -278,24 +369,50 @@ test("seeded tiers and rerank honor the cap, then a pin", async () => {
     INSERT INTO restaurants (city_id, name, slug, place_id, internal_score, flags_json, active, center_index, pinned)
     VALUES (?, ?, ?, ?, ?, '[]', 1, ?, ?)
   `);
-  for (const [score, center] of [
-    [100, 0], [99, 0], [98, 0], [97, 0], [96, 0], [95, 0],
-    [94, 1], [93, 1], [92, 1], [91, 1],
-    [90, 2], [89, 2], [88, 2], [87, 2],
-  ]) {
-    insert.run(orlando.id, `Place ${score}`, `place-${score}`, `id-${score}`, score, center, 0);
-  }
+  const add = (cityId, score, center, pinned = 0) => {
+    insert.run(cityId, `P${score}`, `p-${cityId}-${score}`, `id-${cityId}-${score}`, score, center, pinned);
+  };
+  for (const score of [100, 99, 98, 97, 96, 95, 94, 93, 92, 91]) add(orlando.id, score, 0);
+  for (const score of [90, 89, 88, 87, 86, 85, 84]) add(orlando.id, score, 1);
+  for (const score of [80, 79, 78, 77, 76, 75, 74]) add(orlando.id, score, 2);
   insert.run(orlando.id, "Pinned", "pinned", "id-pin", 1, 0, 1);
   rerankCity(orlando.id);
   const top = db
-    .prepare("SELECT name, rank FROM restaurants WHERE city_id = ? AND rank <= 10 ORDER BY rank")
+    .prepare("SELECT name, rank FROM restaurants WHERE city_id = ? AND rank <= 20 ORDER BY rank")
     .all(orlando.id);
   assert.deepEqual(
     top.map((row) => row.name),
-    ["Place 100", "Place 99", "Place 98", "Place 94", "Place 93", "Place 92", "Place 90", "Place 89", "Place 88", "Pinned"],
+    [
+      "P100", "P99", "P98", "P97", "P96", "P95",
+      "P90", "P89", "P88", "P87", "P86", "P85",
+      "P80", "P79", "P78", "P77", "P76", "P75",
+      "P94", "Pinned",
+    ],
   );
-  const outside = db.prepare("SELECT rank FROM restaurants WHERE city_id = ? AND name = 'Place 91'").get(orlando.id);
-  assert.ok(outside.rank > 10);
+  assert.deepEqual(top.map((row) => row.rank), Array.from({ length: 20 }, (_, index) => index + 1));
+  const displaced = db.prepare("SELECT rank, active FROM restaurants WHERE city_id = ? AND name = 'P93'").get(orlando.id);
+  assert.equal(displaced.rank, null);
+  assert.equal(displaced.active, 1);
+  const stored = db.prepare("SELECT COUNT(*) AS n FROM restaurants WHERE city_id = ? AND active = 1").get(orlando.id);
+  assert.equal(stored.n, 25);
+
+  const stPete = db.prepare("SELECT * FROM cities WHERE slug = ?").get("st-petersburg-fl");
+  assert.equal(stPete.tier, "T4");
+  assert.ok(stPete.neighborhood_centers_json);
+  assert.deepEqual(cityPublication(stPete), { large: false, top: 10, cap: 4 });
+  for (const score of [50, 49, 48, 47, 46, 45]) add(stPete.id, score, 0);
+  for (const score of [40, 39, 38, 37, 36, 35]) add(stPete.id, score, 1);
+  rerankCity(stPete.id);
+  const stPetePublic = db
+    .prepare("SELECT name FROM restaurants WHERE city_id = ? AND rank <= 10 ORDER BY rank")
+    .all(stPete.id);
+  assert.deepEqual(
+    stPetePublic.map((row) => row.name),
+    ["P50", "P49", "P48", "P47", "P40", "P39", "P38", "P37", "P46", "P45"],
+  );
+  const stPeteEleventh = db.prepare("SELECT name, rank FROM restaurants WHERE city_id = ? AND rank = 11").get(stPete.id);
+  assert.equal(stPeteEleventh.name, "P36");
+  assert.equal(stPeteEleventh.rank, 11);
 
   const jerome = db.prepare("SELECT * FROM cities WHERE slug = ?").get("jerome-az");
   assert.equal(jerome.tier, "T1");

@@ -7,6 +7,12 @@
 //   node --env-file=.env scripts/refresh.mjs --oldest 3   (least recently refreshed)
 //   node --env-file=.env scripts/refresh.mjs --new 98     (never-refreshed ones, up to 98 calls)
 //   node --env-file=.env scripts/refresh.mjs --recluster austin-tx
+//
+// A refresh searches Google, stores the top candidates_stored rows, and
+// re-ranks. Large cities publish 20 from that stored pool; it does not
+// search further to fill the longer list. To re-rank rows already in the
+// database, with no Google calls:
+//   node scripts/rerank.mjs
 import { join } from "node:path";
 import { config, db, isUnblocked, now, rerankCity, seedCities, slugify, monthSpendUsd, monthUsage, ROOT } from "../lib/db.mjs";
 import { BudgetError, searchNearby, searchText } from "../lib/places.mjs";
@@ -347,6 +353,9 @@ async function fetchCandidates(city, { recluster }) {
 
 function storeCity(city, candidates) {
   const verifiedAt = now();
+  // The stored pool (30) stays active. Publishing 20 for a large city reads
+  // this pool; it does not trim active rows down to the old public 10, and
+  // rerankCity assigns ranks 11–20 instead of leaving them null.
   const keep = candidates.sort((a, b) => b.score - a.score).slice(0, config.selection.candidates_stored);
   // A second location of the same restaurant should not take another slot.
   // Branches can differ in name ("Los Agaves" / "Los Agaves Restaurant") but

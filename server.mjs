@@ -5,7 +5,7 @@ import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, join, normalize, sep } from "node:path";
 import {
-  ROOT, config, db, isPublishable, logEvent, monthStart, monthSpendUsd, monthUsage, rerankCity, seedCities,
+  ROOT, config, db, cityPublication, isPublishable, logEvent, monthStart, monthSpendUsd, monthUsage, rerankCity, seedCities,
 } from "./lib/db.mjs";
 import { MAP_HEIGHT, MAP_WIDTH, projectPoint } from "./public/assets/map-projection.js";
 import { BudgetError, photoUri } from "./lib/places.mjs";
@@ -88,16 +88,33 @@ ${body}
 </html>`;
 }
 
+// listed/described count rank <= the city's own public length, so a large
+// city's ranks 11–20 are part of the list and a smaller city's are not.
+function withPublicationCounts(cities) {
+  const tops = new Map(cities.map((city) => [city.id, cityPublication(city).top]));
+  const rows = db.prepare(`
+    SELECT city_id, rank, short_description IS NOT NULL AS described
+    FROM restaurants WHERE rank IS NOT NULL
+  `).all();
+  const listed = new Map();
+  const described = new Map();
+  for (const row of rows) {
+    const top = tops.get(row.city_id);
+    if (top == null || row.rank > top) continue;
+    listed.set(row.city_id, (listed.get(row.city_id) ?? 0) + 1);
+    if (row.described) described.set(row.city_id, (described.get(row.city_id) ?? 0) + 1);
+  }
+  return cities.map((city) => ({
+    ...city,
+    listed: listed.get(city.id) ?? 0,
+    described: described.get(city.id) ?? 0,
+  }));
+}
+
 function publicCities() {
-  return db
-    .prepare(`
-      SELECT c.*, (
-        SELECT COUNT(*) FROM restaurants r
-        WHERE r.city_id = c.id AND r.rank <= ?
-      ) AS listed
-      FROM cities c WHERE c.active = 1 ORDER BY c.priority
-    `)
-    .all(config.selection.top_public);
+  return withPublicationCounts(
+    db.prepare("SELECT * FROM cities WHERE active = 1 ORDER BY priority").all(),
+  );
 }
 
 // What the home page map needs to place and label each destination.
@@ -216,7 +233,7 @@ function cityPage(slug, base) {
   if (!city) return null;
   const restaurants = db
     .prepare("SELECT * FROM restaurants WHERE city_id = ? AND rank <= ? ORDER BY rank")
-    .all(city.id, config.selection.top_public);
+    .all(city.id, cityPublication(city).top);
   const verified = city.last_refreshed_at
     ? new Date(city.last_refreshed_at).toLocaleDateString("en-US", { month: "long", year: "numeric" })
     : null;
@@ -254,15 +271,11 @@ function adminHome(base) {
   const searches = db
     .prepare("SELECT value, COUNT(*) AS count FROM events WHERE type = 'unsupported_search' GROUP BY value ORDER BY count DESC LIMIT 15")
     .all();
-  const cities = db
-    .prepare(`
+  const cities = withPublicationCounts(db.prepare(`
       SELECT c.*,
-        (SELECT COUNT(*) FROM restaurants r WHERE r.city_id = c.id AND r.rank <= ?) AS listed,
-        (SELECT COUNT(*) FROM restaurants r WHERE r.city_id = c.id AND r.rank <= ? AND r.short_description IS NOT NULL) AS described,
         (SELECT COUNT(*) FROM events e WHERE e.city_slug = c.slug AND e.type = 'page_view') AS views
       FROM cities c ORDER BY c.priority
-    `)
-    .all(config.selection.top_public, config.selection.top_public);
+    `).all());
   const rows = (list, cells) => list.map((item) => `<tr>${cells(item).map((cell) => `<td>${cell}</td>`).join("")}</tr>`).join("");
   return layout({
     base,
@@ -308,7 +321,8 @@ function coverageLine(city, restaurants) {
     ? formatKm(city.effective_radius_m)
     : radii.map(formatKm).join(" / ");
   const publishable = restaurants.filter(isPublishable).length;
-  const published = restaurants.filter((restaurant) => restaurant.rank && restaurant.rank <= config.selection.top_public);
+  const top = cityPublication(city).top;
+  const published = restaurants.filter((restaurant) => restaurant.rank && restaurant.rank <= top);
   const counts = new Map();
   for (const restaurant of published) {
     const key = restaurant.center_index == null ? "unassigned" : String(restaurant.center_index + 1);
@@ -316,19 +330,20 @@ function coverageLine(city, restaurants) {
   }
   const breakdown = [...counts.entries()].map(([key, count]) => `${key}: ${count}`).join(", ") || "—";
   const tier = city.tier ? `${city.tier} · pop ${Number(city.population).toLocaleString("en-US")}` : "tier unknown";
-  return `Candidates: ${restaurants.length} stored, ${publishable} publishable. Effective radius: ${radius}. Neighborhoods: ${centers.length}. Published top ${config.selection.top_public} by neighborhood: ${breakdown}. ${tier}.`;
+  return `Candidates: ${restaurants.length} stored, ${publishable} publishable. Effective radius: ${radius}. Neighborhoods: ${centers.length}. Published top ${top} by neighborhood: ${breakdown}. ${tier}.`;
 }
 
 function adminCity(slug, base) {
   const city = db.prepare("SELECT * FROM cities WHERE slug = ?").get(slug);
   if (!city) return null;
+  const publication = cityPublication(city);
   const restaurants = db
     .prepare("SELECT * FROM restaurants WHERE city_id = ? AND active = 1 ORDER BY rank IS NULL, rank, internal_score DESC")
     .all(city.id);
   const forms = restaurants
     .map((r) => {
       const flags = JSON.parse(r.flags_json);
-      const listed = r.rank && r.rank <= config.selection.top_public;
+      const listed = r.rank && r.rank <= publication.top;
       return `
 <form class="candidate${listed ? " listed" : ""}" method="post" action="${base}admin/restaurant/${r.id}">
   <div class="candidate-head">
@@ -353,7 +368,7 @@ function adminCity(slug, base) {
     body: `
 <p><a href="${base}admin">← Admin</a> · <a href="${base}best-restaurants/${esc(city.slug)}">Public page</a></p>
 <h1>${esc(city.name)}, ${esc(city.state)}</h1>
-<p>Top ${config.selection.top_public} are public. Candidates are ordered by rank, then score. Last refreshed ${esc(city.last_refreshed_at?.slice(0, 10) ?? "never")}.</p>
+<p>Top ${publication.top} are public. Candidates are ordered by rank, then score. Last refreshed ${esc(city.last_refreshed_at?.slice(0, 10) ?? "never")}.</p>
 <p>${esc(coverageLine(city, restaurants))}</p>
 ${forms || '<p class="notice">No candidates yet. Run scripts/refresh.mjs for this destination.</p>'}`,
   });
