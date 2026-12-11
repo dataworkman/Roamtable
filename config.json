@@ -11,6 +11,7 @@
   },
   "selection": {
     "top_public": 10,
+    "top_public_large": 20,
     "top_internal": 20,
     "candidates_stored": 30
   },
