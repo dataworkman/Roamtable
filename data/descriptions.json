@@ -1,0 +1,537 @@
+[
+  {
+    "slug": "lexington-ky",
+    "name": "Everest Nepalese & Indian Cuisine",
+    "text": "Nepalese and Indian restaurant in Lexington’s Gardenside area."
+  },
+  {
+    "slug": "lexington-ky",
+    "name": "Zen Sushi and Sake",
+    "text": "Sushi and sake restaurant in Lexington’s Beaumont area, serving Japanese dishes and rolls."
+  },
+  {
+    "slug": "lexington-ky",
+    "name": "Sahara Mediterranean Cuisine",
+    "text": "Mediterranean restaurant in Lexington’s Beaumont area."
+  },
+  {
+    "slug": "lexington-ky",
+    "name": "El Rancho Tapatio",
+    "text": "Mexican restaurant in Lexington."
+  },
+  {
+    "slug": "lexington-ky",
+    "name": "City Barbeque",
+    "text": "Barbecue restaurant in Lexington."
+  },
+  {
+    "slug": "lexington-ky",
+    "name": "Joella's Hot Chicken - Lexington",
+    "text": "Hot-chicken restaurant in Lexington. The company describes the chicken as all-natural and cooked to a heat level you choose."
+  },
+  {
+    "slug": "lexington-ky",
+    "name": "BRU Burger Bar Lexington",
+    "text": "Burger restaurant in Lexington’s Beaumont area, with Kentucky bourbon and craft beer on the drinks list."
+  },
+  {
+    "slug": "lexington-ky",
+    "name": "Burgers Shakes",
+    "text": "Burger restaurant in the Bryan Station area of Lexington. The name says shakes are part of the menu."
+  },
+  {
+    "slug": "lexington-ky",
+    "name": "Pies & Pints - Lexington, KY",
+    "text": "Pizza and craft-beer restaurant in Lexington."
+  },
+  {
+    "slug": "lexington-ky",
+    "name": "Kentucky Native Café",
+    "text": "Café and beer garden at Michler’s florist in the Aylesford Place area, with local beer, pretzels, and salads."
+  },
+  {
+    "slug": "louisville-ky",
+    "name": "Havana Rumba",
+    "text": "Cuban restaurant in Louisville’s Belknap neighborhood. The kitchen describes the cooking as Cuban food from the island."
+  },
+  {
+    "slug": "louisville-ky",
+    "name": "Ollie's Trolley",
+    "text": "Hamburger restaurant in Old Louisville."
+  },
+  {
+    "slug": "louisville-ky",
+    "name": "Safier Mediterranean Deli",
+    "text": "Mediterranean deli in downtown Louisville."
+  },
+  {
+    "slug": "louisville-ky",
+    "name": "Sumo sushi",
+    "text": "All-you-can-eat sushi restaurant on South 2nd Street, in the Wilder Park area."
+  },
+  {
+    "slug": "louisville-ky",
+    "name": "Troll Pub Under the Bridge",
+    "text": "Pub in a downstairs room at 150 West Washington Street, downtown. The restaurant describes the space as an underground dining room."
+  },
+  {
+    "slug": "louisville-ky",
+    "name": "Bandido Taqueria Mexicana",
+    "text": "Mexican taqueria in Louisville’s Saint Joseph neighborhood."
+  },
+  {
+    "slug": "louisville-ky",
+    "name": "Check's",
+    "text": "Bar and grill in Schnitzelburg."
+  },
+  {
+    "slug": "louisville-ky",
+    "name": "The Fish House",
+    "text": "Seafood restaurant in the Original Highlands. The kitchen describes the food as made-to-order seafood."
+  },
+  {
+    "slug": "louisville-ky",
+    "name": "Jack Fry's",
+    "text": "Louisville restaurant on Bardstown Road in the Cherokee Triangle, open since 1933, serving Southern food."
+  },
+  {
+    "slug": "louisville-ky",
+    "name": "Feast BBQ",
+    "text": "Barbecue restaurant on East Market Street, in Louisville’s East Market District."
+  },
+  {
+    "slug": "st-petersburg-fl",
+    "name": "Nueva Cantina - St. Pete",
+    "text": "Mexican taqueria in Bartlett Park, on 4th Street South, serving street tacos. It also has locations elsewhere in Tampa Bay."
+  },
+  {
+    "slug": "tucson-az",
+    "name": "Bison Witches",
+    "text": "Deli and bar on Fourth Avenue, the original Bison Witches, open since 1995. Sandwiches and soups are the food, and the restaurant says it has two full bars."
+  },
+  {
+    "slug": "tucson-az",
+    "name": "American Eat Company",
+    "text": "Local food hall on South Fourth Avenue, with several kitchens, a bar, and coffee in one building."
+  },
+  {
+    "slug": "tucson-az",
+    "name": "El Sinaloense Hot Dog Cart",
+    "text": "Hot dog cart in Tucson’s Garden District."
+  },
+  {
+    "slug": "tucson-az",
+    "name": "Blue Willow Restaurant & Gift Shop",
+    "text": "Comfort-food restaurant and gift shop on North Campbell Avenue, open since 1978, with breakfast all day plus lunch and dinner."
+  },
+  {
+    "slug": "tucson-az",
+    "name": "Seis Kitchen",
+    "text": "Regional Mexican restaurant at Mercado San Agustín in Menlo Park, serving breakfast through dinner. The company started as a food truck in 2012."
+  },
+  {
+    "slug": "tucson-az",
+    "name": "Rollies Mexican Patio",
+    "text": "Mexican restaurant with a patio in the National City area of south Tucson."
+  },
+  {
+    "slug": "tucson-az",
+    "name": "Tacos Apson",
+    "text": "Sonoran taco shop on South 12th Avenue, grilling over mesquite. The family says the name comes from the Los Apson band of Agua Prieta."
+  },
+  {
+    "slug": "tucson-az",
+    "name": "Rocco's Little Chicago",
+    "text": "Chicago-style pizzeria in the Sam Hughes neighborhood, with deep-dish, stuffed, and thin-crust pies."
+  },
+  {
+    "slug": "tucson-az",
+    "name": "Frank's Restaurant-Tucson",
+    "text": "Breakfast restaurant at Pima and Alvernon, open from morning through early afternoon, with lunch and Mexican dishes as well."
+  },
+  {
+    "slug": "new-orleans-la",
+    "name": "The Joint",
+    "text": "Barbecue restaurant in the Bywater."
+  },
+  {
+    "slug": "new-orleans-la",
+    "name": "Atchafalaya Restaurant",
+    "text": "Contemporary Creole restaurant serving brunch and dinner. The restaurant places itself in a cottage in the Irish Channel."
+  },
+  {
+    "slug": "new-orleans-la",
+    "name": "Monty's on the Square",
+    "text": "Breakfast and brunch restaurant in the Lower Pontalba Building on Jackson Square, across from Café du Monde, serving New Orleans classics."
+  },
+  {
+    "slug": "new-orleans-la",
+    "name": "The Rum House",
+    "text": "Caribbean restaurant in the Irish Channel."
+  },
+  {
+    "slug": "new-orleans-la",
+    "name": "Li'l Dizzy's Cafe",
+    "text": "Family-owned Creole and soul-food café in Tremé. Gumbo and fried chicken are on the menu the restaurant publishes."
+  },
+  {
+    "slug": "new-orleans-la",
+    "name": "Jacques-Imo's",
+    "text": "New Orleans restaurant on Oak Street in the Leonidas neighborhood, open for dinner since 1996. The kitchen calls the cooking real New Orleans food, and phone reservations are for parties of five or more."
+  },
+  {
+    "slug": "new-orleans-la",
+    "name": "Superior Seafood & Oyster Bar",
+    "text": "Seafood and Creole restaurant at St. Charles and Napoleon, with Gulf oysters."
+  },
+  {
+    "slug": "new-orleans-la",
+    "name": "NOLA Poboys",
+    "text": "Po’boy and seafood shop in the French Quarter."
+  },
+  {
+    "slug": "new-orleans-la",
+    "name": "Blue Bayou Restaurant & Oyster Bar",
+    "text": "Oyster bar and Creole restaurant on Canal Street, serving Louisiana seafood and Southern dishes."
+  },
+  {
+    "slug": "nashville-tn",
+    "name": "PennePazze Nashville",
+    "text": "Italian restaurant in the L&L Market. The kitchen says the food is made from scratch."
+  },
+  {
+    "slug": "nashville-tn",
+    "name": "Five Points Pizza East",
+    "text": "New York-style pizzeria in East Nashville’s East End, on Woodland Street, selling whole pies and slices."
+  },
+  {
+    "slug": "nashville-tn",
+    "name": "Virago",
+    "text": "Sushi and Japanese restaurant in the Gulch. The restaurant describes the menu as progressive Japanese, with robata as well as sushi."
+  },
+  {
+    "slug": "nashville-tn",
+    "name": "Edley's Bar-B-Que",
+    "text": "Barbecue restaurant on 12th Avenue South, in the 12 South neighborhood."
+  },
+  {
+    "slug": "nashville-tn",
+    "name": "Martin's Bar-B-Que Joint",
+    "text": "Whole-hog barbecue restaurant in Belmont-Hillsboro. This is the Belmont Boulevard location of Martin’s Bar-B-Que Joint."
+  },
+  {
+    "slug": "nashville-tn",
+    "name": "Slim & Husky's Pizza Beeria (North Nashville)",
+    "text": "Artisan pizza shop in North Nashville. It calls itself a pizza beeria and ties the shop to hip-hop as well as the pies."
+  },
+  {
+    "slug": "nashville-tn",
+    "name": "The Stillery",
+    "text": "Restaurant and bar in downtown Nashville with live music. The group started in Nashville and now has rooms in other cities."
+  },
+  {
+    "slug": "nashville-tn",
+    "name": "Luogo",
+    "text": "Italian restaurant on 12th Avenue South. Chef Anthony Scotto’s menu is described by the restaurant as Mediterranean and coastal."
+  },
+  {
+    "slug": "san-antonio-tx",
+    "name": "Bohanan's Prime Steaks and Seafood",
+    "text": "Steakhouse on Houston Street in downtown San Antonio, serving steaks and seafood, with an upstairs dining room."
+  },
+  {
+    "slug": "san-antonio-tx",
+    "name": "La Fonda On Main",
+    "text": "Mexican restaurant on Main Avenue in Monte Vista, serving Tex-Mex and interior Mexican food at brunch, lunch, and dinner."
+  },
+  {
+    "slug": "san-antonio-tx",
+    "name": "Tycoon Flats",
+    "text": "American restaurant on San Antonio’s St. Mary’s Strip."
+  },
+  {
+    "slug": "san-antonio-tx",
+    "name": "Pizza Classics",
+    "text": "Pizza restaurant in San Antonio, in the River Road area."
+  },
+  {
+    "slug": "san-antonio-tx",
+    "name": "Cheesy Jane's",
+    "text": "Burger restaurant in Mahncke Park, with shakes and a diner setup."
+  },
+  {
+    "slug": "san-antonio-tx",
+    "name": "Panchito's Mexican Restaurant",
+    "text": "Mexican restaurant in San Antonio’s Uptown Central area."
+  },
+  {
+    "slug": "san-antonio-tx",
+    "name": "Nicha's Comida Mexicana - Southside",
+    "text": "Mexican restaurant on San Antonio’s south side, in Harlandale."
+  },
+  {
+    "slug": "san-antonio-tx",
+    "name": "M.K. Davis Restaurant",
+    "text": "American restaurant in San Antonio’s Five Points."
+  },
+  {
+    "slug": "san-antonio-tx",
+    "name": "Ray's Drive Inn",
+    "text": "Tex-Mex restaurant on the West Side. It calls itself the home of the original puffy taco."
+  },
+  {
+    "slug": "austin-tx",
+    "name": "BOA Steakhouse",
+    "text": "Steakhouse in downtown Austin serving prime beef and seafood. The group has other locations outside Austin."
+  },
+  {
+    "slug": "austin-tx",
+    "name": "Odd Duck",
+    "text": "American restaurant on South Lamar in Zilker, open for dinner, with a locally sourced menu of shareable plates."
+  },
+  {
+    "slug": "austin-tx",
+    "name": "Soto",
+    "text": "Japanese restaurant in Zilker. The restaurant describes a chef-led menu of seasonal sushi, plus a sake and whiskey list."
+  },
+  {
+    "slug": "austin-tx",
+    "name": "Uchiko Austin",
+    "text": "Sushi and modern Japanese restaurant in Rosedale. Alongside the sushi, the menu has a smoked and grilled section."
+  },
+  {
+    "slug": "austin-tx",
+    "name": "Torchy's Tacos",
+    "text": "Taco restaurant in Austin’s Brentwood neighborhood."
+  },
+  {
+    "slug": "austin-tx",
+    "name": "Acre 41",
+    "text": "Restaurant near the University of Texas campus, serving dressed-up American classics from breakfast through dinner and weekend brunch. The name refers to the university’s original forty acres."
+  },
+  {
+    "slug": "austin-tx",
+    "name": "Ember Kitchen",
+    "text": "Latin American restaurant in downtown Austin."
+  },
+  {
+    "slug": "austin-tx",
+    "name": "Velvet Taco",
+    "text": "Taco restaurant at 6th and Congress. The menu is built from internationally inspired tacos."
+  },
+  {
+    "slug": "austin-tx",
+    "name": "Hopdoddy Burger Bar",
+    "text": "Burger restaurant on South Congress, with hand-cut fries. This South Congress shop is the original Hopdoddy location."
+  },
+  {
+    "slug": "memphis-tn",
+    "name": "Central BBQ - Midtown",
+    "text": "Memphis-style barbecue in Cooper-Young, slow-smoked. This is the Midtown location on Central Avenue; the company dates itself to 2002."
+  },
+  {
+    "slug": "memphis-tn",
+    "name": "The Four Way Soul Food Restaurant",
+    "text": "Soul food restaurant in South Memphis."
+  },
+  {
+    "slug": "memphis-tn",
+    "name": "Porch and Parlor",
+    "text": "Prime steakhouse in Overton Square, in Midtown. The restaurant describes the menu as a Southern steakhouse."
+  },
+  {
+    "slug": "memphis-tn",
+    "name": "Los Comales Mexican Bar & Grill “Midtown”",
+    "text": "Mexican restaurant in Midtown Memphis. The menu includes fajitas, enchiladas, and similar plates."
+  },
+  {
+    "slug": "memphis-tn",
+    "name": "The Cupboard Restaurant",
+    "text": "Meat-and-three restaurant in Midtown, serving Southern plates such as cornbread muffins and country-fried steak."
+  },
+  {
+    "slug": "memphis-tn",
+    "name": "ARNOLD’S BBQ & GRILL",
+    "text": "Barbecue restaurant in downtown Memphis."
+  },
+  {
+    "slug": "dallas-tx",
+    "name": "Hawaiian Bros Island Grill",
+    "text": "Restaurant serving island-style plate lunches, rice plates in the Hawaiian lunch style, at this Dallas location."
+  },
+  {
+    "slug": "dallas-tx",
+    "name": "Pollo Regio",
+    "text": "Mexican restaurant in Oak Cliff built around grilled chicken."
+  },
+  {
+    "slug": "dallas-tx",
+    "name": "Hudson House",
+    "text": "American restaurant in the Park Cities. The group describes the food as comfort cooking inspired by the Hudson Valley."
+  },
+  {
+    "slug": "dallas-tx",
+    "name": "The Finch",
+    "text": "American restaurant on East Mockingbird Lane in northeast Dallas."
+  },
+  {
+    "slug": "dallas-tx",
+    "name": "Paradiso",
+    "text": "Southern European restaurant in the Bishop Arts District, with pizza and pasta, set in a garden the restaurant describes as shaded by trees."
+  },
+  {
+    "slug": "dallas-tx",
+    "name": "Maple & Motor",
+    "text": "Burger and beer restaurant on Maple Avenue. The house burger is a half-pound patty dressed with mustard, lettuce, tomato, onion, and pickle."
+  },
+  {
+    "slug": "dallas-tx",
+    "name": "Uchi Dallas",
+    "text": "Sushi restaurant in Oak Lawn, in Uptown, from the Uchi group, with a modern Japanese menu."
+  },
+  {
+    "slug": "dallas-tx",
+    "name": "Al Biernat's Oak Lawn",
+    "text": "Steakhouse on Oak Lawn Avenue, serving prime steaks and seafood."
+  },
+  {
+    "slug": "houston-tx",
+    "name": "Champ Burger",
+    "text": "Burger counter in Houston’s Second Ward, on Sampson Street. The restaurant says it has been there for 60 years, and a steak sandwich is on the menu."
+  },
+  {
+    "slug": "houston-tx",
+    "name": "Spicy Girl",
+    "text": "Sichuan Chinese restaurant in south central Houston, also set up for catering."
+  },
+  {
+    "slug": "houston-tx",
+    "name": "Uchi Houston",
+    "text": "Sushi restaurant in Montrose, from the Uchi group. The restaurant describes the cooking as non-traditional Japanese."
+  },
+  {
+    "slug": "houston-tx",
+    "name": "Frank's Pizza",
+    "text": "Pizza restaurant in downtown Houston’s historic district, serving whole pies and slices, plus lasagna, wings, and sandwiches."
+  },
+  {
+    "slug": "houston-tx",
+    "name": "RA Sushi - Houston (Highland Village)",
+    "text": "Sushi restaurant at Highland Village, in the River Oaks area, with hibachi as well as sushi."
+  },
+  {
+    "slug": "houston-tx",
+    "name": "Unforgettable Kitchen and Cocktails",
+    "text": "American restaurant and cocktail lounge on Washington Avenue."
+  },
+  {
+    "slug": "houston-tx",
+    "name": "Steak 48",
+    "text": "Steakhouse in the River Oaks area, serving steaks and seafood. The group has other steakhouse locations outside Houston."
+  },
+  {
+    "slug": "houston-tx",
+    "name": "Cyclone Anaya's Tex-Mex Kitchen",
+    "text": "Tex-Mex restaurant in south central Houston. The company dates the original to 1966 and serves fajitas and margaritas."
+  },
+  {
+    "slug": "honolulu-hi",
+    "name": "Cajun Crab Waikiki - International Market Place",
+    "text": "Seafood restaurant in the International Market Place in Waikiki, serving a Cajun-style crab boil."
+  },
+  {
+    "slug": "honolulu-hi",
+    "name": "Istanbul Hawai'i",
+    "text": "Turkish and Mediterranean restaurant in Kaka‘ako. The restaurant describes the cooking as modern, shaped by the season and by fire."
+  },
+  {
+    "slug": "honolulu-hi",
+    "name": "Highway Inn Kaka'ako",
+    "text": "Hawaiian restaurant in Kaka‘ako, open since 1947. This is the Kaka‘ako location; there is another in Waipahu."
+  },
+  {
+    "slug": "honolulu-hi",
+    "name": "Aloha Kitchen",
+    "text": "Breakfast restaurant in Waikiki."
+  },
+  {
+    "slug": "honolulu-hi",
+    "name": "Vintage Books",
+    "text": "Restaurant and bar in Kaimuki, set behind a bookstore facade. The restaurant calls the room a speakeasy."
+  },
+  {
+    "slug": "honolulu-hi",
+    "name": "Hy's Steak House",
+    "text": "Steakhouse in Waikiki, on Kūhiō Avenue, with tableside service."
+  },
+  {
+    "slug": "honolulu-hi",
+    "name": "Appetito Craft Pizza & Wine Bar",
+    "text": "Pizza and wine bar in Waikiki, serving Neapolitan-style pies and Italian dishes."
+  },
+  {
+    "slug": "honolulu-hi",
+    "name": "Roy's Waikiki",
+    "text": "Roy Yamaguchi’s restaurant on Waikiki Beach Walk, open since 2007, serving Hawaii-inspired Euro-Asian cooking, with a sushi counter."
+  },
+  {
+    "slug": "honolulu-hi",
+    "name": "Diamond Head Market & Grill",
+    "text": "Market and grill near Diamond Head, with a bakery and a grill that serves breakfast, including pancakes, plus lunch and dinner."
+  },
+  {
+    "slug": "honolulu-hi",
+    "name": "Poké Bar",
+    "text": "Poke shop in Waikiki."
+  },
+  {
+    "slug": "orlando-fl",
+    "name": "KPOT Korean BBQ & Hot Pot - Universal Studios",
+    "text": "All-you-can-eat Korean barbecue and hot pot on South Kirkman Road, near Universal Studios."
+  },
+  {
+    "slug": "orlando-fl",
+    "name": "Nando Grill Carne En Vara",
+    "text": "Orlando grill built around carne en vara, beef slow-roasted over wood in the Llanera style the restaurant describes."
+  },
+  {
+    "slug": "orlando-fl",
+    "name": "Kobé Japanese Steakhouse - Kirkman",
+    "text": "Hibachi and sushi restaurant on South Kirkman Road, near Universal Studios. It is one of the Kobé Japanese Steakhouse locations."
+  },
+  {
+    "slug": "orlando-fl",
+    "name": "Agave Azul Winter Park",
+    "text": "Mexican restaurant in Winter Park. The group has been family-owned since 1998 and describes the menu as both traditional and modern Mexican."
+  },
+  {
+    "slug": "orlando-fl",
+    "name": "Tutto Italia Ristorante",
+    "text": "Italian restaurant in the Italy pavilion at Epcot’s World Showcase. Park admission is required, and Disney describes the menu as traditional Italian cooking, including handmade pasta."
+  },
+  {
+    "slug": "orlando-fl",
+    "name": "V Pizza & Tap Room - Lake Buena Vista",
+    "text": "Brick-oven pizza and tap room on Palm Parkway in Lake Buena Vista."
+  },
+  {
+    "slug": "orlando-fl",
+    "name": "Boteco Restaurant",
+    "text": "Brazilian restaurant on International Drive. Picanha is among the dishes on its menu."
+  },
+  {
+    "slug": "orlando-fl",
+    "name": "Cafe 34 Istanbul",
+    "text": "Turkish kitchen and hookah lounge on International Drive. The restaurant advertises that it stays open 24 hours."
+  },
+  {
+    "slug": "orlando-fl",
+    "name": "Aashirwad Indian Food & Bar",
+    "text": "Indian restaurant and bar in southwest Orlando, with vegetarian and non-vegetarian dishes. The restaurant places itself near Disney and Universal."
+  },
+  {
+    "slug": "orlando-fl",
+    "name": "Kings Point Brazilian & American Restaurant",
+    "text": "Brazilian and American restaurant in Orlando, serving both cuisines in one room."
+  }
+]
