@@ -1,4 +1,8 @@
 // Recompute ranks from restaurants already stored. Does not search Google Places.
+// A destination that already has ranks keeps that stored order. A list shorter
+// than the city's public length is filled by reactivating other eligible rows
+// already in the database, not by searching Google. Score order and the
+// neighborhood cap apply only before any rank is stored.
 // Large cities (tier T5, population >= 300,000, neighborhood centers) publish
 // 20, with the per-neighborhood cap scaled from 3 to 6. Every other
 // destination stays at 10. Run this after the list length changes so existing
