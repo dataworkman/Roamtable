@@ -1,17 +1,20 @@
 // Helpers for writing restaurant descriptions by hand, without calling Google.
 //
 //   node scripts/describe.mjs missing            published restaurants with no description
-//   node scripts/describe.mjs list <slug>…       a destination's Top 10 with ids and websites
+//   node scripts/describe.mjs list <slug>…       a destination's public list with ids and websites
 //   node scripts/describe.mjs save <slug> <file.json>
 //
 // The JSON file holds [{ "id": 1, "name": "…", "text": "…" | null, "items": ["…"] }].
 // Every id must belong to the destination and match its name exactly, or
 // nothing is written.
 import { readFileSync } from "node:fs";
-import { config, db } from "../lib/db.mjs";
+import { cityPublication, db } from "../lib/db.mjs";
 
 const [command, ...rest] = process.argv.slice(2);
-const top = config.selection.top_public;
+
+function publicTop(city) {
+  return city ? cityPublication(city).top : 0;
+}
 
 function row(r) {
   return [r.id, r.rank, r.name, r.cuisine, r.neighborhood, r.official_website_url].join(" | ");
@@ -19,18 +22,21 @@ function row(r) {
 
 if (command === "missing") {
   const rows = db.prepare(`
-    SELECT c.slug, r.* FROM restaurants r JOIN cities c ON c.id = r.city_id
-    WHERE r.rank <= ? AND r.short_description IS NULL ORDER BY c.priority, r.rank
-  `).all(top);
+    SELECT c.slug, c.tier, c.population, c.neighborhood_centers_json, r.*
+    FROM restaurants r JOIN cities c ON c.id = r.city_id
+    WHERE r.rank IS NOT NULL AND r.short_description IS NULL
+    ORDER BY c.priority, r.rank
+  `).all().filter((r) => r.rank <= publicTop(r));
   for (const r of rows) console.log(`${r.slug} | ${row(r)}`);
   console.log(`${rows.length} without a description`);
 } else if (command === "list") {
   for (const slug of rest) {
     console.log(`== ${slug}`);
+    const city = db.prepare("SELECT * FROM cities WHERE slug = ?").get(slug);
     const rows = db.prepare(`
       SELECT r.* FROM restaurants r JOIN cities c ON c.id = r.city_id
       WHERE c.slug = ? AND r.rank <= ? ORDER BY r.rank
-    `).all(slug, top);
+    `).all(slug, publicTop(city));
     for (const r of rows) console.log(row(r));
   }
 } else if (command === "save") {
@@ -49,10 +55,11 @@ if (command === "missing") {
     }
   }
   db.exec("COMMIT");
+  const city = db.prepare("SELECT * FROM cities WHERE slug = ?").get(slug);
   console.log(slug, JSON.stringify(db.prepare(`
     SELECT COUNT(*) AS listed, SUM(short_description IS NOT NULL) AS described
     FROM restaurants WHERE rank <= ? AND city_id = (SELECT id FROM cities WHERE slug = ?)
-  `).get(top, slug)));
+  `).get(publicTop(city), slug)));
 } else {
   console.log("Usage: node scripts/describe.mjs missing | list <slug>… | save <slug> <file.json>");
   process.exit(1);
