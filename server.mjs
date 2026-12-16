@@ -534,7 +534,7 @@ function privacyPage(base) {
   <p>Restaurant cards link to Google Maps for hours, photos, and directions. If a card includes a photo, the site may send your browser to Google to load it. Google Maps content, including those photos and the Maps pages themselves, is subject to Google’s terms and <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google’s privacy policy</a>. A link to a restaurant’s own website leaves Roamtable, and that site has its own policy.</p>
 
   <h2>Contact</h2>
-  <p>Questions about this policy: [email address to be added].</p>
+  <p>Questions about this policy: <a href="mailto:dataworkman@gmail.com">dataworkman@gmail.com</a>.</p>
 </section>`,
   });
 }
