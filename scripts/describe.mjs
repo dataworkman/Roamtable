@@ -1,6 +1,6 @@
 // Helpers for writing restaurant descriptions by hand, without calling Google.
-// Bulk copy that should survive a deploy lives in data/descriptions.json and is
-// applied by applyEditorial(), which fills only empty descriptions.
+// data/descriptions.json is only the one-time seed. After applyEditorial()
+// records that seed, saves made here stay in the database.
 //
 //   node scripts/describe.mjs missing            published restaurants with no description
 //   node scripts/describe.mjs list <slug>…       a destination's public list with ids and websites

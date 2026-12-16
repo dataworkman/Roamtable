@@ -48,15 +48,22 @@ class HttpError extends Error {
 
 seedCities();
 const editorial = applyEditorial();
-if (editorial.unknownIntroSlugs.length) {
-  console.error(`editorial: no city row for ${editorial.unknownIntroSlugs.join(", ")}`);
-}
-const restaurantCount = db.prepare("SELECT COUNT(*) AS n FROM restaurants").get().n;
-console.log(
-  `editorial: ${editorial.introsApplied} city introductions set; ${editorial.filled} empty restaurant descriptions filled; ${editorial.skippedExisting} left unchanged; ${editorial.unmatched.length} description names not in this database`,
-);
-if (restaurantCount > 0 && editorial.unmatched.length) {
-  console.error(`editorial: description names not found:\n${editorial.unmatched.join("\n")}`);
+if (editorial.alreadyApplied && editorial.descriptionsPending) {
+  console.log("editorial: introductions already applied; descriptions wait until this database has restaurants");
+} else if (editorial.alreadyApplied) {
+  console.log("editorial: copy already applied; database text left unchanged");
+} else {
+  if (editorial.unknownIntroSlugs.length) {
+    console.error(`editorial: no city row for ${editorial.unknownIntroSlugs.join(", ")}`);
+  }
+  console.log(
+    `editorial: ${editorial.introsApplied} city introductions set; ${editorial.filled} empty restaurant descriptions filled; ${editorial.skippedExisting} left unchanged; ${editorial.unmatched.length} description names not in this database`,
+  );
+  if (editorial.descriptionsPending) {
+    console.log("editorial: no restaurants yet; descriptions will be applied once on a later start");
+  } else if (editorial.unmatched.length) {
+    console.error(`editorial: description names not found:\n${editorial.unmatched.join("\n")}`);
+  }
 }
 
 function esc(value) {
