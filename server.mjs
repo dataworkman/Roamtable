@@ -5,7 +5,7 @@ import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, join, normalize, sep } from "node:path";
 import {
-  ROOT, config, db, cityPublication, isPublishable, logEvent, monthStart, monthSpendUsd, monthUsage, rerankCity, seedCities,
+  ROOT, config, db, applyEditorial, cityPublication, isPublishable, logEvent, monthStart, monthSpendUsd, monthUsage, rerankCity, seedCities,
 } from "./lib/db.mjs";
 import { MAP_HEIGHT, MAP_WIDTH, projectPoint } from "./public/assets/map-projection.js";
 import { BudgetError, photoUri } from "./lib/places.mjs";
@@ -47,6 +47,24 @@ class HttpError extends Error {
 }
 
 seedCities();
+const editorial = applyEditorial();
+if (editorial.alreadyApplied && editorial.descriptionsPending) {
+  console.log("editorial: introductions already applied; descriptions wait until this database has restaurants");
+} else if (editorial.alreadyApplied) {
+  console.log("editorial: copy already applied; database text left unchanged");
+} else {
+  if (editorial.unknownIntroSlugs.length) {
+    console.error(`editorial: no city row for ${editorial.unknownIntroSlugs.join(", ")}`);
+  }
+  console.log(
+    `editorial: ${editorial.introsApplied} city introductions set; ${editorial.filled} empty restaurant descriptions filled; ${editorial.skippedExisting} left unchanged; ${editorial.unmatched.length} description names not in this database`,
+  );
+  if (editorial.descriptionsPending) {
+    console.log("editorial: no restaurants yet; descriptions will be applied once on a later start");
+  } else if (editorial.unmatched.length) {
+    console.error(`editorial: description names not found:\n${editorial.unmatched.join("\n")}`);
+  }
+}
 
 function esc(value) {
   return String(value ?? "")
@@ -54,6 +72,14 @@ function esc(value) {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
+}
+
+function metaDescription(text, fallback) {
+  if (!text) return fallback;
+  if (text.length <= 160) return text;
+  const cut = text.slice(0, 157);
+  const space = cut.lastIndexOf(" ");
+  return `${space > 80 ? cut.slice(0, space) : cut}…`;
 }
 
 // base is the relative path back to the site root ("./", "../", …) so pages
@@ -70,7 +96,7 @@ ${admin ? '<meta name="robots" content="noindex">' : ""}
 <link rel="manifest" href="${base}manifest.webmanifest">
 <link rel="apple-touch-icon" href="${base}icon-180.png">
 <link rel="icon" type="image/svg+xml" href="${base}icon.svg">
-<link rel="stylesheet" href="${base}assets/site.css?v=16">
+<link rel="stylesheet" href="${base}assets/site.css?v=17">
 <title>${esc(title)}</title>
 </head>
 <body data-base="${base}"${admin ? ' class="admin"' : ""}>
@@ -82,6 +108,7 @@ ${body}
 </main>
 <footer class="site-footer">
   <p>Each list is short on purpose. Open a place in Google Maps for hours, photos and directions.</p>
+  <p class="footer-links"><a href="${base}about">About</a> · <a href="${base}privacy">Privacy</a></p>
 </footer>
 <script type="module" src="${base}assets/site.js?v=12"></script>
 </body>
@@ -243,13 +270,17 @@ function cityPage(slug, base) {
   return layout({
     base,
     title: `${heading} — Roamtable`,
-    description: `A short list of restaurants worth trying in ${city.name}, ${city.state}.`,
+    description: metaDescription(
+      city.introduction,
+      `A short list of restaurants worth trying in ${city.name}, ${city.state}.`,
+    ),
     body: `
 <section class="city-header" data-city="${esc(city.slug)}">
   <a class="back" href="${base}">← All destinations</a>
   <p class="city-place">${esc(city.name)}, ${esc(city.state)}</p>
   <h1>${esc(heading)}</h1>
   <p>A short list for travelers who don’t want to compare hundreds of reviews</p>
+  ${city.introduction ? `<p class="intro">${esc(city.introduction)}</p>` : ""}
 </section>
 ${
   restaurants.length
@@ -459,6 +490,83 @@ function sendHtml(res, html, status = 200) {
   res.end(html);
 }
 
+function aboutPage(base) {
+  return layout({
+    base,
+    title: "About — Roamtable",
+    description: "Roamtable is a short list of restaurants worth trying in destinations across the United States.",
+    body: `
+<section class="prose">
+  <h1>About Roamtable</h1>
+  <p>Roamtable is a short list of restaurants worth trying in destinations across the United States, especially places a traveler may not know well.</p>
+  <p>Each page answers a simple question: where should I eat here? The lists stay short so you do not have to sort through hundreds of reviews. Most destinations show ten restaurants. The largest show a longer list.</p>
+  <p>Places are chosen from publicly available ratings and from how many people have reviewed them. Widely known national chains are usually left off, so a list can lean local. The short note under a restaurant’s name is written for this site.</p>
+  <p>Hours, photos, and directions stay on Google Maps. Many cards also link to the restaurant’s own website. Those pages change faster than this list, so they are the place to confirm what is open.</p>
+  <p>Roamtable covers selected destinations in the US, not every city. <a href="${base}">See the ones that are on the map.</a></p>
+  <p><a href="${base}privacy">Privacy policy</a></p>
+</section>`,
+  });
+}
+
+function privacyPage(base) {
+  return layout({
+    base,
+    title: "Privacy policy — Roamtable",
+    description: "What Roamtable collects, how location is used, and how advertising cookies work.",
+    body: `
+<section class="prose">
+  <h1>Privacy policy</h1>
+  <p>This policy describes what Roamtable itself collects, and what happens when advertising or Google Maps is involved. It was last updated on December 15, 2026.</p>
+
+  <h2>What the site stores</h2>
+  <p>Roamtable has no accounts and does not ask for your name or email. The application stores a few events in its own database:</p>
+  <ul>
+    <li>When you open a destination page, it records a page view with that destination and the time. The home page, this page, and the about page are not recorded that way.</li>
+    <li>A click on a restaurant card, “View on Google Maps,” or “Official site” records that kind of click, the destination, and the restaurant.</li>
+    <li>If you search the destination list, nothing matches, and you pause on a query of at least three characters, the search text is stored. That is how missing destinations get noticed.</li>
+    <li>If you use “Show my location,” the server stores only an outcome word such as tap, ok, denied, timeout, unavailable, unsupported, or outside. It does not store where you were.</li>
+  </ul>
+  <p>Those events do not include a name. The application does not attach your IP address to them. Ordinary connection logs on the host in front of the site may still exist; they are not part of this database.</p>
+
+  <h2>Location</h2>
+  <p>The home page button “Show my location” uses your browser’s location only if you allow it. The coordinates stay in the browser. They are used to draw a dot and to list the closest destinations. They are not sent to Roamtable. You can refuse the prompt and keep using the map and the lists.</p>
+
+  <h2>Cookies and local storage</h2>
+  <p>Roamtable does not set cookies, and it does not use a separate analytics service. One leftover script address, kept so an outdated cached page can reload, writes a single flag in the browser’s session storage. That flag is not sent to the server.</p>
+
+  <h2>Advertising</h2>
+  <p>When this site shows ads, third-party vendors, including Google, use cookies to serve ads based on prior visits to this website or other websites. Google’s use of advertising cookies enables it and its partners to serve ads based on visits to this site and other sites on the Internet. You can opt out of personalized advertising by visiting <a href="https://adssettings.google.com" target="_blank" rel="noopener">Google Ads Settings</a> or <a href="https://www.aboutads.info" target="_blank" rel="noopener">www.aboutads.info</a>.</p>
+
+  <h2>Google Maps and other sites</h2>
+  <p>Restaurant cards link to Google Maps for hours, photos, and directions. If a card includes a photo, the site may send your browser to Google to load it. Google Maps content, including those photos and the Maps pages themselves, is subject to Google’s terms and <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google’s privacy policy</a>. A link to a restaurant’s own website leaves Roamtable, and that site has its own policy.</p>
+
+  <h2>Contact</h2>
+  <p>Questions about this policy: <a href="mailto:dataworkman@gmail.com">dataworkman@gmail.com</a>.</p>
+</section>`,
+  });
+}
+
+function publicOrigin(req) {
+  const host = String(req.headers["x-forwarded-host"] || req.headers.host || `127.0.0.1:${PORT}`)
+    .split(",")[0]
+    .trim();
+  const forwarded = String(req.headers["x-forwarded-proto"] || "").split(",")[0].trim();
+  const local = host.startsWith("127.") || host.startsWith("localhost") || host.startsWith("[::1]");
+  const proto = forwarded || (local ? "http" : "https");
+  return `${proto}://${host}`;
+}
+
+function robotsTxt(req) {
+  return `User-agent: *\nAllow: /\nDisallow: /admin\n\nSitemap: ${publicOrigin(req)}/sitemap.xml\n`;
+}
+
+function sitemapXml(req) {
+  const origin = publicOrigin(req);
+  const paths = ["/", "/about", "/privacy", ...publicCities().filter((city) => city.listed > 0).map((city) => `/best-restaurants/${city.slug}`)];
+  const urls = paths.map((path) => `  <url><loc>${esc(origin)}${esc(path)}</loc></url>`).join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
+}
+
 function notFoundPage(base) {
   return layout({
     base,
@@ -505,6 +613,16 @@ const server = createServer(async (req, res) => {
     }
     if (!isRead) throw new HttpError(405, "Method not allowed");
     if (path === "/") return sendHtml(res, homePage(base));
+    if (/^\/about\/?$/.test(path)) return sendHtml(res, aboutPage(base));
+    if (/^\/privacy\/?$/.test(path)) return sendHtml(res, privacyPage(base));
+    if (path === "/robots.txt") {
+      res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-cache" });
+      return res.end(robotsTxt(req));
+    }
+    if (path === "/sitemap.xml") {
+      res.writeHead(200, { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "no-cache" });
+      return res.end(sitemapXml(req));
+    }
     if ((match = path.match(/^\/best-restaurants\/([\w-]+)\/?$/))) {
       const html = cityPage(match[1], base);
       if (!html) return sendHtml(res, notFoundPage(base), 404);
