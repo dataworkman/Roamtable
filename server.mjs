@@ -1,6 +1,6 @@
 // Public site (home + destination pages rendered from SQLite), analytics
-// endpoint, photo redirect and the internal admin tool. Page views read the
-// database and do not search Google Places.
+// endpoint and the internal admin tool. Page views read the database and
+// do not search Google Places.
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, join, normalize, sep } from "node:path";
@@ -8,7 +8,6 @@ import {
   ROOT, config, db, applyEditorial, cityPublication, isPublishable, logEvent, monthStart, monthSpendUsd, monthUsage, rerankCity, seedCities,
 } from "./lib/db.mjs";
 import { MAP_HEIGHT, MAP_WIDTH, projectPoint } from "./public/assets/map-projection.js";
-import { BudgetError, photoUri } from "./lib/places.mjs";
 
 const HOST = process.env.HOST ?? "127.0.0.1";
 const PORT = Number(process.env.PORT ?? 8787);
@@ -107,7 +106,7 @@ ${admin ? '<meta name="robots" content="noindex">' : ""}
 ${body}
 </main>
 <footer class="site-footer">
-  <p>Each list is short on purpose. Open a place in Google Maps for hours, photos and directions.</p>
+  <p>Each list is short on purpose. Open a place in Google Maps for hours and directions.</p>
   <p class="footer-links"><a href="${base}about">About</a> · <a href="${base}privacy">Privacy</a></p>
 </footer>
 <script type="module" src="${base}assets/site.js?v=12"></script>
@@ -241,7 +240,6 @@ function restaurantCard(restaurant, base) {
   const location = [restaurant.cuisine, restaurant.neighborhood].filter(Boolean).join(" · ");
   return `
   <li class="restaurant" data-id="${restaurant.id}">
-    ${restaurant.photo_reference ? `<img class="restaurant-photo" src="${base}api/photo/${restaurant.id}" alt="" loading="lazy" onerror="this.remove()">` : ""}
     <div class="restaurant-body">
       <h2><span class="rank">#${restaurant.rank}</span> ${esc(restaurant.name)}</h2>
       ${restaurant.short_description ? `<p class="description">${esc(restaurant.short_description)}</p>` : ""}
@@ -448,21 +446,6 @@ async function track(req) {
   });
 }
 
-async function photoRedirect(id) {
-  const restaurant = db
-    .prepare("SELECT r.photo_reference, c.slug FROM restaurants r JOIN cities c ON c.id = r.city_id WHERE r.id = ?")
-    .get(id);
-  if (!restaurant?.photo_reference) throw new HttpError(404, "No photo");
-  try {
-    const uri = await photoUri(restaurant.photo_reference, 800, restaurant.slug);
-    if (!uri) throw new HttpError(404, "No photo");
-    return uri;
-  } catch (error) {
-    if (error instanceof HttpError) throw error;
-    throw new HttpError(error instanceof BudgetError ? 503 : 502, error.message);
-  }
-}
-
 async function serveStatic(pathname, res) {
   let relative;
   try {
@@ -628,10 +611,6 @@ const server = createServer(async (req, res) => {
       if (!html) return sendHtml(res, notFoundPage(base), 404);
       if (req.method === "GET") logEvent("page_view", { citySlug: match[1] });
       return sendHtml(res, html);
-    }
-    if ((match = path.match(/^\/api\/photo\/(\d+)$/))) {
-      res.writeHead(302, { Location: await photoRedirect(Number(match[1])), "Cache-Control": "private, max-age=600" });
-      return res.end();
     }
     if (LEGACY_SCRIPTS.has(path)) {
       res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });
