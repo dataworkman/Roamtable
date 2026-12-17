@@ -64,42 +64,5 @@
   },
   "storage": {
     "store_raw_google_inputs": false
-  },
-  "large_destinations": {
-    "slugs": [
-      "orlando-fl",
-      "new-orleans-la",
-      "nashville-tn",
-      "san-antonio-tx",
-      "austin-tx",
-      "memphis-tn",
-      "dallas-tx",
-      "houston-tx",
-      "honolulu-hi",
-      "tucson-az",
-      "scottsdale-az",
-      "louisville-ky"
-    ],
-    "queries": [
-      "restaurants",
-      "popular restaurants",
-      "seafood restaurants",
-      "steakhouses",
-      "Mexican restaurants",
-      "Italian restaurants",
-      "Asian restaurants",
-      "Japanese restaurants",
-      "Latin American restaurants",
-      "Middle Eastern restaurants",
-      "Indian restaurants",
-      "barbecue restaurants",
-      "breakfast and brunch",
-      "burgers",
-      "fine dining"
-    ],
-    "pages_per_query": 3,
-    "refill_refreshed_before": "2026-11-10T00:00:00Z",
-    "text_calls_per_day": 150,
-    "min_rating": 4.5
   }
 }

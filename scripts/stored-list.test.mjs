@@ -1,9 +1,9 @@
 // Published lists follow the order already stored in the database.
 // No network and no Google Places calls. The fixture mirrors a large city
 // whose stored rows include previously reactivated restaurants, plus blocked
-// places that used to occupy the refresh batch and knock the list under 20.
+// places that must not take their slots. scripts/refresh.mjs is gone.
 import assert from "node:assert/strict";
-import { mkdtempSync } from "node:fs";
+import { existsSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -18,8 +18,9 @@ test("large-city lists stay at 20 in stored database order without Google", asyn
   const dir = mkdtempSync(join(tmpdir(), "roam-stored-order-"));
   process.env.DB_PATH = join(dir, "test.sqlite");
   try {
+    assert.equal(existsSync(new URL("./refresh.mjs", import.meta.url)), false);
+    assert.equal(existsSync(new URL("./big-queue.sh", import.meta.url)), false);
     const { cityPublication, db, rerankCity, seedCities } = await import("../lib/db.mjs");
-    const { storeCity } = await import("../scripts/refresh.mjs");
     seedCities();
 
     const austin = db.prepare("SELECT * FROM cities WHERE slug = ?").get("austin-tx");
@@ -187,27 +188,11 @@ test("large-city lists stay at 20 in stored database order without Google", asyn
       0,
     );
 
-    const countBeforeRefresh = db.prepare("SELECT COUNT(*) AS n FROM restaurants").get().n;
-    storeCity(austin, [
-      candidate(`${austin.id}-A01`, "A01", 1),
-      candidate(`${austin.id}-A20`, "A20", 999999),
-      candidate(`${austin.id}-Dormant high`, "Dormant high", 999998),
-      candidate("google-newcomer", "Google newcomer", 888888),
-      candidate("google-blocked", "Google blocked", 777777, ["chain"]),
-    ]);
-    assert.deepEqual(published(austin).map((row) => row.name), austinList.map((row) => row.name));
-    const rescored = db.prepare("SELECT rank, internal_score, short_description FROM restaurants WHERE city_id = ? AND name = ?").get(austin.id, "A20");
-    assert.equal(rescored.rank, 20);
-    assert.equal(rescored.internal_score, 999999);
-    assert.equal(rescored.short_description, "Reactivated from the stored list.");
-    assert.equal(db.prepare("SELECT id FROM restaurants WHERE name = ?").get("Google newcomer"), undefined);
-    const dormantAfterRefresh = db.prepare(
-      "SELECT rank, active, short_description FROM restaurants WHERE city_id = ? AND name = ?",
-    ).get(austin.id, "Dormant high");
-    assert.equal(dormantAfterRefresh.rank, null);
-    assert.equal(dormantAfterRefresh.active, 0);
-    assert.equal(dormantAfterRefresh.short_description, "Dormant description stays.");
-    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM restaurants").get().n, countBeforeRefresh);
+    const beforeRerankAgain = db.prepare("SELECT id, name, short_description, active, rank FROM restaurants ORDER BY id").all();
+    rerankCity(austin.id);
+    const afterRerankAgain = db.prepare("SELECT id, name, short_description, active, rank FROM restaurants ORDER BY id").all();
+    assert.deepEqual(afterRerankAgain, beforeRerankAgain);
+    assert.equal(published(austin).length, 20);
 
     db.prepare("UPDATE restaurants SET excluded = 1 WHERE city_id = ? AND name = ?").run(austin.id, "A05");
     rerankCity(austin.id);
@@ -236,15 +221,3 @@ test("large-city lists stay at 20 in stored database order without Google", asyn
     globalThis.fetch = originalFetch;
   }
 });
-
-function candidate(placeId, name, score, flags = []) {
-  return {
-    place: { id: placeId, displayName: { text: name } },
-    name,
-    score,
-    flags: [...flags],
-    chain: flags.includes("chain"),
-    input: { rating: 4.8, reviews: 500 },
-    centerIndex: 0,
-  };
-}

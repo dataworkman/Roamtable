@@ -1,6 +1,6 @@
 // Public site (home + destination pages rendered from SQLite), analytics
-// endpoint, photo redirect and the internal admin tool. Page views never
-// search Google Places; scripts/refresh.mjs does that in batches.
+// endpoint, photo redirect and the internal admin tool. Page views read the
+// database and do not search Google Places.
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, join, normalize, sep } from "node:path";
@@ -289,10 +289,10 @@ function adminHome(base) {
 <table><tr><th>Endpoint</th><th>Calls</th><th>Free per month</th><th>Est. billable</th></tr>
 ${rows(usage, (u) => [esc(u.endpoint), u.calls, u.free, `$${u.billableUsd.toFixed(2)}`])}</table>
 <h2>Destinations</h2>
-<table><tr><th>Destination</th><th>Listed</th><th>With description</th><th>Page views</th><th>Last refreshed</th></tr>
+<table><tr><th>Destination</th><th>Listed</th><th>With description</th><th>Page views</th><th>Last verified</th></tr>
 ${rows(cities, (c) => [
   `<a href="${base}admin/city/${esc(c.slug)}">${esc(c.name)}, ${esc(c.state)}</a>`,
-  c.listed, c.described, c.views, esc(c.last_refreshed_at?.slice(0, 10) ?? "never"),
+  c.listed, c.described, c.views, esc(c.last_refreshed_at?.slice(0, 10) ?? "—"),
 ])}</table>
 <h2>Events (this month)</h2>
 <table><tr><th>Type</th><th>Count</th></tr>${rows(events, (e) => [esc(e.type), e.count])}</table>
@@ -368,9 +368,9 @@ function adminCity(slug, base) {
     body: `
 <p><a href="${base}admin">← Admin</a> · <a href="${base}best-restaurants/${esc(city.slug)}">Public page</a></p>
 <h1>${esc(city.name)}, ${esc(city.state)}</h1>
-<p>Top ${publication.top} are public. Candidates are ordered by rank, then score. Last refreshed ${esc(city.last_refreshed_at?.slice(0, 10) ?? "never")}.</p>
+<p>Top ${publication.top} are public. Candidates are ordered by rank, then score. Last verified ${esc(city.last_refreshed_at?.slice(0, 10) ?? "—")}.</p>
 <p>${esc(coverageLine(city, restaurants))}</p>
-${forms || '<p class="notice">No candidates yet. Run scripts/refresh.mjs for this destination.</p>'}`,
+${forms || '<p class="notice">No candidates yet. This list comes from restaurants already stored for this destination.</p>'}`,
   });
 }
 

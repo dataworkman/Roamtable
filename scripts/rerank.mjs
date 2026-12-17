@@ -6,7 +6,7 @@
 // Large cities (tier T5, population >= 300,000, neighborhood centers) publish
 // 20, with the per-neighborhood cap scaled from 3 to 6. Every other
 // destination stays at 10. Run this after the list length changes so existing
-// rows pick up the new order without a refresh:
+// rows pick up the new order:
 //
 //   node scripts/rerank.mjs                  every large city
 //   node scripts/rerank.mjs orlando-fl       one or more slugs

@@ -155,17 +155,9 @@ The user-facing product should not depend on a live Google Places request every 
 Preferred model:
 
 ```text
-Scheduled batch research
+Restaurants already stored in the database
         ↓
-Candidate restaurants
-        ↓
-Ranking calculation
-        ↓
-Human / automated sanity check
-        ↓
-Top 10 selection
-        ↓
-Internal database
+Ranking from that stored order
         ↓
 User-facing static/mostly-static result
 ```
@@ -176,18 +168,9 @@ This prevents API usage from scaling directly with page views.
 
 ## 8. Update Frequency
 
-Real-time updates are unnecessary.
+Real-time updates are unnecessary. Rankings change rarely, about once a year.
 
-Recommended starting schedule:
-- monthly refresh, or
-- twice per month
-
-Refresh should check:
-- restaurant still open
-- major rating/review changes
-- new high-performing restaurant
-- restaurant permanently closed
-- ranking movement significant enough to change Top 10
+There is no scheduled refresh. When a list needs to change, update the rows already stored and re-rank them with `scripts/rerank.mjs`. That keeps the stored order and does not delete rows.
 
 ---
 
@@ -200,7 +183,7 @@ Requirements:
 - estimated monthly usage visible
 - configurable monthly ceiling
 - no unnecessary per-user Places API calls
-- reuse batch discovery results whenever possible
+- serve the stored list; do not search again for each page view
 
 The service should remain usable even when no external API calls are being made.
 
@@ -215,7 +198,7 @@ Before production:
 - do not permanently retain raw Google rating/review-count/photo data unless permitted
 - prefer storing stable identifiers such as Place ID where allowed
 - store our own derived ranking, editorial description, selected status, and internal metadata only where legally permitted
-- treat Google-sourced attributes as refreshable source data rather than owned content
+- treat Google-sourced attributes as source data rather than owned content
 
 ---
 
@@ -583,7 +566,7 @@ Do not add paid placement into the ranking during MVP.
 3. Do users spend less time deciding?
 4. Do users return when visiting another destination?
 5. Are the selected restaurants genuinely perceived as strong choices?
-6. Can the database stay useful with monthly or twice-monthly refreshes?
+6. Can the database stay useful when rankings are updated about once a year?
 7. Can API costs remain within the planned monthly budget?
 
 ---
@@ -634,7 +617,7 @@ Add representative photo, short description, recommended dishes, Maps link.
 Expand to all 20 destinations.
 
 ### Phase 8
-Add scheduled refresh process.
+Re-rank stored lists with `scripts/rerank.mjs`. There is no scheduled Google refresh.
 
 ### Phase 9
 Add API budget tracking.
