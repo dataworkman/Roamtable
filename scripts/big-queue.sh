@@ -1,5 +1,7 @@
 #!/bin/bash
 # Daily batch: work through data/big-queue.txt until the API limit stops it.
+# Runs at 03:00 on production. refresh.mjs skips a slug that already has
+# stored ranks (no Google call); this loop then moves on to the next region.
 cd ~/roamtable
 Q=data/big-queue.txt
 LOG=data/backups/big-queue-$(date +%Y%m%d).log
