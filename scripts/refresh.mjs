@@ -1,6 +1,6 @@
-// Batch refresh: fetch restaurant candidates for a destination, score them,
-// run the sanity checks and store the ranked list. Public pages read only
-// from the database, so this is the only place that searches Google Places.
+// First list for a destination that has no stored ranks yet. Public pages
+// read rank from the database. This file is the only place that searches
+// Google Places, and only for that first list.
 //
 //   node --env-file=.env scripts/refresh.mjs charleston-sc savannah-ga
 //   node --env-file=.env scripts/refresh.mjs --all
@@ -8,12 +8,14 @@
 //   node --env-file=.env scripts/refresh.mjs --new 98     (never-refreshed ones, up to 98 calls)
 //   node --env-file=.env scripts/refresh.mjs --recluster austin-tx
 //
-// A refresh searches Google, stores the top candidates_stored rows, and
-// re-ranks. Large cities publish 20 from that stored pool; it does not
-// search further to fill the longer list. To re-rank rows already in the
-// database, with no Google calls:
+// A city that already has any restaurant rank is left untouched: no Google
+// call and no database write. The log line is "skipped: already ranked".
+// scripts/big-queue.sh runs this once per queued slug so new regions spread
+// across days. There is no flag that turns Google back on for a ranked city.
+// To re-rank rows already stored, with no Google calls:
 //   node scripts/rerank.mjs
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { config, db, isUnblocked, now, rerankCity, seedCities, slugify, monthSpendUsd, monthUsage, ROOT } from "../lib/db.mjs";
 import { BudgetError, searchNearby, searchText } from "../lib/places.mjs";
 import {
@@ -351,12 +353,20 @@ async function fetchCandidates(city, { recluster }) {
   return candidates;
 }
 
-function storeCity(city, candidates) {
+export function storeCity(city, candidates) {
   const verifiedAt = now();
-  // The stored pool (30) stays active. Publishing 20 for a large city reads
-  // this pool; it does not trim active rows down to the old public 10, and
-  // rerankCity assigns ranks 11–20 instead of leaving them null.
-  const keep = candidates.sort((a, b) => b.score - a.score).slice(0, config.selection.candidates_stored);
+  // At most candidates_stored Google rows are written. That slice is not the
+  // published list: blocked or excluded places in it must not push out a
+  // restaurant already stored, and a large city stays at 20 from those rows.
+  let keep = candidates.sort((a, b) => b.score - a.score).slice(0, config.selection.candidates_stored);
+  const storedRows = db.prepare("SELECT place_id, rank FROM restaurants WHERE city_id = ?").all(city.id);
+  const hasStoredOrder = storedRows.some((row) => row.rank != null);
+  if (hasStoredOrder) {
+    // The published list is already in the database. A Google result may
+    // refresh those rows, but it does not add places or replace that order.
+    const known = new Set(storedRows.map((row) => row.place_id));
+    keep = keep.filter((candidate) => known.has(candidate.place.id));
+  }
   // A second location of the same restaurant should not take another slot.
   // Branches can differ in name ("Los Agaves" / "Los Agaves Restaurant") but
   // share a website.
@@ -378,7 +388,8 @@ function storeCity(city, candidates) {
       neighborhood = COALESCE(restaurants.neighborhood, excluded.neighborhood),
       photo_reference = excluded.photo_reference, google_maps_url = excluded.google_maps_url,
       official_website_url = COALESCE(restaurants.official_website_url, excluded.official_website_url),
-      last_verified_at = excluded.last_verified_at, active = 1,
+      last_verified_at = excluded.last_verified_at,
+      active = CASE WHEN ? = 1 THEN restaurants.active ELSE 1 END,
       is_chain = excluded.is_chain, flags_json = excluded.flags_json,
       center_index = excluded.center_index
     RETURNING id
@@ -392,7 +403,10 @@ function storeCity(city, candidates) {
 
   db.exec("BEGIN");
   try {
-    db.prepare("UPDATE restaurants SET active = 0, rank = NULL WHERE city_id = ?").run(city.id);
+    // Leave stored ranks and active flags in place. Clearing both and then
+    // reactivating only this Google batch is what dropped large cities under
+    // 20 and replaced the database order. rerankCity keeps the stored order
+    // and reactivates other stored rows when the public list is short.
     const stored = keep.map((candidate) => {
       const { place, name } = candidate;
       const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name)}&query_place_id=${encodeURIComponent(place.id)}`;
@@ -402,6 +416,7 @@ function storeCity(city, candidates) {
         neighborhoodOf(place), place.photos?.[0]?.name ?? null, mapsUrl,
         place.websiteUri ?? null, verifiedAt, candidate.chain ? 1 : 0,
         JSON.stringify(candidate.flags), candidate.centerIndex,
+        hasStoredOrder ? 1 : 0,
       );
       return { id, candidate };
     });
@@ -448,7 +463,6 @@ function printReview(city, candidates) {
   }
 }
 
-seedCities();
 // Destinations that have never been refreshed, in list order, then large
 // destinations refreshed before their search changed, as many as fit in
 // `calls` Nearby Search requests (and the daily Text Search allowance). Used
@@ -472,54 +486,109 @@ function newDestinations(calls) {
   return picked;
 }
 
-const args = process.argv.slice(2);
-const recluster = args.includes("--recluster");
-const oldest = args.indexOf("--oldest");
-const fresh = args.indexOf("--new");
-const positional = [];
-for (let i = 0; i < args.length; i++) {
-  const arg = args[i];
-  if (arg === "--oldest" || arg === "--new") {
-    i += 1;
-    continue;
-  }
-  if (arg.startsWith("--")) continue;
-  positional.push(arg);
-}
-const cities = args.includes("--all")
-  ? db.prepare("SELECT * FROM cities WHERE active = 1 ORDER BY priority").all()
-  : fresh !== -1
-    ? newDestinations(Number(args[fresh + 1]) || 98)
-    : oldest !== -1
-      ? db
-          .prepare("SELECT * FROM cities WHERE active = 1 ORDER BY last_refreshed_at IS NOT NULL, last_refreshed_at, priority LIMIT ?")
-          .all(Number(args[oldest + 1]) || 1)
-      : positional.map((slug) => {
-        const city = db.prepare("SELECT * FROM cities WHERE slug = ?").get(slug);
-        if (!city) throw new Error(`Unknown destination: ${slug}`);
-        return city;
-      });
-if (cities.length === 0) {
-  if (fresh !== -1) {
-    console.log("No new destinations to fill.");
-    process.exit(0);
-  }
-  console.log("Usage: node --env-file=.env scripts/refresh.mjs [--recluster] <city-slug>… | --all | --oldest <n> | --new [calls]");
-  process.exit(1);
+// True when this destination already has a published order. Any stored rank
+// counts, including a rank past the public list.
+export function cityHasStoredRanks(cityId) {
+  return Boolean(
+    db.prepare("SELECT 1 FROM restaurants WHERE city_id = ? AND rank IS NOT NULL LIMIT 1").get(cityId),
+  );
 }
 
-for (const city of cities) {
-  try {
-    const candidates = await fetchCandidates(city, { recluster });
-    printReview(city, storeCity(city, candidates));
-  } catch (error) {
-    // The first search has to finish before a city is written. An expansion
-    // that hits the budget keeps the places already collected.
-    console.error(`\n${city.name}: ${error.message}`);
-    if (error instanceof BudgetError) break;
+const USAGE = "Usage: node --env-file=.env scripts/refresh.mjs [--recluster] <city-slug>… | --all | --oldest <n> | --new [calls]";
+
+function parseArgs(argv) {
+  const oldest = argv.indexOf("--oldest");
+  const fresh = argv.indexOf("--new");
+  const positional = [];
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (arg === "--oldest" || arg === "--new") {
+      i += 1;
+      continue;
+    }
+    if (arg.startsWith("--")) continue;
+    positional.push(arg);
   }
+  return { recluster: argv.includes("--recluster"), oldest, fresh, positional, all: argv.includes("--all"), argv };
 }
-const calls = monthUsage().map((usage) => `${usage.endpoint} ${usage.calls}/${usage.free} free`).join(", ");
-console.log(
-  `\nAPI this month: ${calls}; est. billable $${monthSpendUsd().toFixed(2)} of $${config.api.monthly_budget_usd} allowed`,
-);
+
+function lookupSlug(slug) {
+  const city = db.prepare("SELECT * FROM cities WHERE slug = ?").get(slug);
+  if (!city) throw new Error(`Unknown destination: ${slug}`);
+  return city;
+}
+
+// Selects destinations without writing. Returns null when the catalog is not
+// in the database yet and seedCities() has to run first.
+function selectCities(parsed) {
+  if (db.prepare("SELECT COUNT(*) AS n FROM cities").get().n === 0) return null;
+  if (parsed.all) return db.prepare("SELECT * FROM cities WHERE active = 1 ORDER BY priority").all();
+  if (parsed.fresh !== -1) return newDestinations(Number(parsed.argv[parsed.fresh + 1]) || 98);
+  if (parsed.oldest !== -1) {
+    return db
+      .prepare("SELECT * FROM cities WHERE active = 1 ORDER BY last_refreshed_at IS NOT NULL, last_refreshed_at, priority LIMIT ?")
+      .all(Number(parsed.argv[parsed.oldest + 1]) || 1);
+  }
+  if (parsed.positional.some((slug) => !db.prepare("SELECT 1 FROM cities WHERE slug = ?").get(slug))) return null;
+  return parsed.positional.map(lookupSlug);
+}
+
+// Builds a first list only for destinations that have no stored rank.
+// A ranked destination is logged and skipped: no Google call, no database write.
+// Returns the process exit code. Does not itself exit, so tests can call it.
+export async function runRefresh(argv = process.argv.slice(2)) {
+  const parsed = parseArgs(argv);
+  let cities = selectCities(parsed);
+  if (cities === null) {
+    seedCities();
+    cities = selectCities(parsed);
+  }
+  if (!parsed.all && parsed.fresh === -1 && parsed.oldest === -1 && parsed.positional.length === 0) {
+    console.log(USAGE);
+    return 1;
+  }
+  if (cities.length === 0) {
+    if (parsed.fresh !== -1) {
+      console.log("No new destinations to fill.");
+      return 0;
+    }
+    console.log(USAGE);
+    return 1;
+  }
+
+  const unranked = [];
+  for (const city of cities) {
+    if (cityHasStoredRanks(city.id)) {
+      console.log("skipped: already ranked");
+      continue;
+    }
+    unranked.push(city);
+  }
+  // Ranked cities stop here. seedCities() above runs only when the catalog
+  // was missing, which is not this path for a city already in the database.
+  if (unranked.length === 0) return 0;
+
+  for (const city of unranked) {
+    try {
+      const candidates = await fetchCandidates(city, { recluster: parsed.recluster });
+      printReview(city, storeCity(city, candidates));
+    } catch (error) {
+      // The first search has to finish before a city is written. An expansion
+      // that hits the budget keeps the places already collected.
+      console.error(`\n${city.name}: ${error.message}`);
+      if (error instanceof BudgetError) break;
+    }
+  }
+  const calls = monthUsage().map((usage) => `${usage.endpoint} ${usage.calls}/${usage.free} free`).join(", ");
+  console.log(
+    `\nAPI this month: ${calls}; est. billable $${monthSpendUsd().toFixed(2)} of $${config.api.monthly_budget_usd} allowed`,
+  );
+  return 0;
+}
+
+async function main() {
+  process.exit(await runRefresh());
+}
+
+const invokedDirectly = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+if (invokedDirectly) await main();

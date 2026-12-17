@@ -248,7 +248,7 @@ The project should assume:
 
 Design principle:
 
-> Google should be treated as a source/refresh layer, not automatically as data we own permanently.
+> Google should be treated as a source, not automatically as data we own permanently.
 
 ---
 
@@ -655,18 +655,9 @@ Restaurants at the top of an established destination usually do not change drama
 
 Therefore real-time ranking is unnecessary.
 
-Recommended refresh:
+Rankings change rarely, about once a year.
 
-- once per month
-- or twice per month
-
-Refresh should check:
-
-- restaurant still open
-- major rating/review movement
-- newly emerging strong restaurant
-- permanent closure
-- meaningful Top 10 ranking changes
+`scripts/big-queue.sh` is the daily 03:00 batch that adds new regions, a few per day, by running `scripts/refresh.mjs`. That search builds a first list only when the destination has no stored rank. A destination that already has ranks is skipped: no Google call and no database write. Re-rank an existing list with `scripts/rerank.mjs`. That keeps the stored order and does not delete rows.
 
 ---
 
@@ -677,11 +668,9 @@ Do not tie Google Places API calls to public page views.
 Instead:
 
 ```text
-Batch refresh
+Restaurants already stored
 ↓
-ranking calculation
-↓
-Top 10 selection
+re-rank from that stored order
 ↓
 cached / stored public result
 ```
@@ -691,11 +680,11 @@ Requirements:
 - API calls logged
 - monthly estimated cost visible
 - monthly ceiling configurable
-- batch process stops/reduces before cost limit is exceeded
+- stop further Places calls when the monthly ceiling is reached
 
 Goal:
 
-> **API cost should depend on refresh coverage, not website traffic.**
+> **API cost should not depend on website traffic.**
 
 ---
 
@@ -935,7 +924,7 @@ The MVP should answer:
 3. Do users make decisions faster?
 4. Do users return when they visit another destination?
 5. Are the selected restaurants perceived as genuinely strong?
-6. Can monthly/twice-monthly refresh keep the list useful?
+6. Can a list stay useful when rankings are updated about once a year?
 7. Can API spending stay within a fixed budget?
 
 ---
@@ -966,7 +955,7 @@ Phase 6:
 - expand to all 20 cities
 
 Phase 7:
-- scheduled refresh
+- re-rank stored lists (`scripts/rerank.mjs`); `scripts/big-queue.sh` searches Google only for a new region's first list
 - API usage tracking
 
 Phase 8:
@@ -988,7 +977,7 @@ Current direction is no longer the original expensive live “Best Restaurant Ne
 
 The current preferred direction is:
 
-> **Curated travel-destination Top 10 database with periodic batch refreshes.**
+> **Curated travel-destination lists stored in our database, re-ranked from that stored order.**
 
 This direction keeps:
 
