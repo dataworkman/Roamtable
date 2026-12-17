@@ -1,9 +1,9 @@
 // Published lists follow the order already stored in the database.
 // No network and no Google Places calls. The fixture mirrors a large city
 // whose stored rows include previously reactivated restaurants, plus blocked
-// places that must not take their slots. scripts/refresh.mjs is gone.
+// places that must not take their slots.
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync } from "node:fs";
+import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -18,8 +18,6 @@ test("large-city lists stay at 20 in stored database order without Google", asyn
   const dir = mkdtempSync(join(tmpdir(), "roam-stored-order-"));
   process.env.DB_PATH = join(dir, "test.sqlite");
   try {
-    assert.equal(existsSync(new URL("./refresh.mjs", import.meta.url)), false);
-    assert.equal(existsSync(new URL("./big-queue.sh", import.meta.url)), false);
     const { cityPublication, db, rerankCity, seedCities } = await import("../lib/db.mjs");
     seedCities();
 

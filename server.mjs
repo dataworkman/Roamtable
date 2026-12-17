@@ -370,7 +370,7 @@ function adminCity(slug, base) {
 <h1>${esc(city.name)}, ${esc(city.state)}</h1>
 <p>Top ${publication.top} are public. Candidates are ordered by rank, then score. Last verified ${esc(city.last_refreshed_at?.slice(0, 10) ?? "—")}.</p>
 <p>${esc(coverageLine(city, restaurants))}</p>
-${forms || '<p class="notice">No candidates yet. This list comes from restaurants already stored for this destination.</p>'}`,
+${forms || '<p class="notice">No candidates yet. scripts/refresh.mjs builds the first list for a destination that has no ranks yet.</p>'}`,
   });
 }
 

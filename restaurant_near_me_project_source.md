@@ -657,7 +657,7 @@ Therefore real-time ranking is unnecessary.
 
 Rankings change rarely, about once a year.
 
-There is no scheduled refresh. When a list needs to change, update the rows already stored and re-rank them with `scripts/rerank.mjs`. That keeps the stored order and does not delete rows.
+`scripts/big-queue.sh` is the daily 03:00 batch that adds new regions, a few per day, by running `scripts/refresh.mjs`. That search builds a first list only when the destination has no stored rank. A destination that already has ranks is skipped: no Google call and no database write. Re-rank an existing list with `scripts/rerank.mjs`. That keeps the stored order and does not delete rows.
 
 ---
 
@@ -955,7 +955,7 @@ Phase 6:
 - expand to all 20 cities
 
 Phase 7:
-- re-rank stored lists (`scripts/rerank.mjs`); no scheduled Google refresh
+- re-rank stored lists (`scripts/rerank.mjs`); `scripts/big-queue.sh` searches Google only for a new region's first list
 - API usage tracking
 
 Phase 8:
